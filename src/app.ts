@@ -14,6 +14,7 @@ import { haptic, setHapticsEnabled } from './platform/haptics';
 import { grabHaptics } from './grabHaptic';
 import { isNative } from './platform/native';
 import { initOta, markOtaReady } from './platform/ota';
+import { beacon } from './platform/beacon';
 import { glbUrl, loadRemoteAssets } from './platform/remoteAssets';
 import { exportEnvelope, pickImportFile } from './platform/saveTransfer';
 import {
@@ -227,7 +228,10 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
     },
     location: () => store.getActiveStarter().sim.location,
     flakeMadeAt: () => store.getActiveStarter().sim.flake?.madeAt ?? null,
-    dispatch: (a) => store.dispatch(a),
+    dispatch: (a) => {
+      beacon(a.type);
+      return store.dispatch(a);
+    },
     subscribe: (fn) => store.subscribe(fn),
     inventory: () => store.getInventory(),
     pantry: () => store.getPantry(),
@@ -236,7 +240,10 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
     doughFor: (recipeId) => store.getDoughFor(recipeId),
     collection: () => store.getCollection(),
     feedRatio: () => store.getActiveStarter().sim.feedRatio,
-    bakeVariant: (variantId) => store.bakeVariant(variantId),
+    bakeVariant: (variantId) => {
+      beacon('bake');
+      return store.bakeVariant(variantId);
+    },
     starterNameOf: (id) => {
       const rec = store.getEnvelope().starters.find((r) => r.id === id);
       return rec ? rec.name ?? copy.starter.defaultName(rec.ordinal) : null;
