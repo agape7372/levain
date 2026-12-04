@@ -13,4 +13,4 @@ npm test         # vitest
 npm run build    # dist/ (Capacitor webDir)
 ```
 
-문서는 [docs/](docs/) — 코드 계약은 [ARCHITECTURE.md](docs/ARCHITECTURE.md), 게임 규칙은 [GDD.md](docs/GDD.md), 씬은 [VISUAL.md](docs/VISUAL.md), Android 빌드·Play 제출은 [RELEASE.md](docs/RELEASE.md).
+문서는 [docs/](docs/) — 씬은 [VISUAL.md](docs/VISUAL.md), Android 빌드·Play 제출은 [RELEASE.md](docs/RELEASE.md).

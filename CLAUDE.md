@@ -14,12 +14,4 @@
 - 무캐릭터: 눈·표정 금지. 연출은 다이제틱(밀가루·기포·김)만.
 - appId·서명 키·출시 설정은 사용자 확정 없이 바꾸지 않는다.
 
-## 정본 문서 (그 영역 일을 할 때 연다)
-
-- 게임 규칙·의도·문구 톤: `docs/GDD.md`
-- 코드 계약(액션 순서·저장·Capacitor·OTA): `docs/ARCHITECTURE.md`
-- 씬·셰이더·연출·색: `docs/VISUAL.md`
-- 빵·재료 GLB 제작: `docs/BREADS.md` · `docs/INGREDIENTS.md`
-- 실기기 확인: `docs/QA.md` · 출시·OTA: `docs/RELEASE.md`
-
 구현 중 결정·이탈은 `implementation-notes.md`(커밋 제외)에 적는다.

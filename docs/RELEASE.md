@@ -1,6 +1,6 @@
 # 르방이 — 빌드·릴리스 절차
 
-> **로컬 번들 셸**이라 `server.url` 라이브 리로드·FCM·Firebase·딥링크는 해당 없음. 출시 전 감사 정본 = [audit/AUDIT-2026-11-12.md](audit/AUDIT-2026-11-12.md).
+> **로컬 번들 셸**이라 `server.url` 라이브 리로드·FCM·Firebase·딥링크는 해당 없음.
 
 ## 1. 로컬 검증 (CI 없음 — 전부 로컬)
 
@@ -81,7 +81,7 @@ npx @capacitor/assets generate --android --iconBackgroundColor "#E8D9C4" --splas
 - **실 ID**: 앱 ID `ca-app-pub-6546297621990185~1704555098`(출시 굽기 명령에만), 보상형 단위 ID `ca-app-pub-6546297621990185/4139146747`(`ads.ts` `LIVE_AD_ID`, **`versionCode ≥ LIVE_MIN_BUILD`인 앱에서만** 사용 — 런타임에 `App.getInfo().build`로 가르고 못 읽으면 시험 유닛). 시험 앱의 실광고 클릭(무효 트래픽)을 막는다. `build.gradle` 가드가 ID·vc 불일치 릴리스를 멈추고, 시험 AAB는 `-P` 없이 굽는다.
 - **출시 굽기**(`cd android`): `JAVA_HOME="D:/android-toolchain/jdk21" ./gradlew bundleRelease -PadmobAppId=ca-app-pub-6546297621990185~1704555098 -PversionCode=10`. 같은 코드로 OTA도 같이(§1-1).
 - **`Capacitor.isPluginAvailable('AdMob')` 단독 판정 금지** — 웹 스텁이 true를 돌려준다. `isNative() &&`를 앞에 둔다.
-- 광고 켠 AAB를 올리기 전에 **Data Safety·앱 콘텐츠 폼 먼저 갱신**. 답안 정본 = [audit/AUDIT-2026-11-12.md](audit/AUDIT-2026-11-12.md) ⑥(`STORE_LISTING.md` 옛 개정판보다 우선).
+- 광고 켠 AAB를 올리기 전에 **Data Safety·앱 콘텐츠 폼 먼저 갱신**. 답안 정본 = `STORE_LISTING.md` 「Data Safety」 절.
 - SSV 미사용(백엔드 0) — 콘솔에서 SSV를 켜지 말 것.
 - **초기화 순서**: UMP 동의 확인 → `initialize({ maxAdContentRating: General })`(`ads.ts`). EEA·UK 배포 여부는 사용자 결정.
 
@@ -89,13 +89,13 @@ npx @capacitor/assets generate --android --iconBackgroundColor "#E8D9C4" --splas
 
 - [ ] 서명 AAB(`bundleRelease` + keystore)
 - [ ] 개인정보처리방침 URL `ota/privacy.html`(개정판은 코드 OTA와 같이 또는 뒤에 게시)
-- [ ] Data Safety 폼 — 답안 = AUDIT ⑥. AdMob SDK가 대략적 위치·앱 상호작용·진단·기기 ID를 수집·공유(필수). 「수집 없음」은 틀린 답
+- [ ] Data Safety 폼 — 답안 = `STORE_LISTING.md` 「Data Safety」. AdMob SDK가 대략적 위치·앱 상호작용·진단·기기 ID를 수집·공유(필수). 「수집 없음」은 틀린 답
 - [ ] 콘텐츠 등급(전체이용가) · 스토어 등록정보 · 아이콘 512×512 · 피처 그래픽 1024×500 · 스크린샷(`node scripts/store-shots.mjs <outDir>`) · 테스터 이메일
 - [ ] targetSdk 정본 = `android/variables.gradle`
 
 ## 8. OTA(웹 번들 갱신)
 
-`@capgo/capacitor-updater` — 정적 호스팅(`https://levain-ota.vercel.app`, 서버 로직 없음). 호스트는 Vercel Pro 유지. 주소는 JS(`ota.ts` `OTA_BASE` · `remoteAssets.ts` `ASSET_BASE`)에만 박혀 있다. 앱이 부팅 시 매니페스트를 읽어 새 버전이면 받아 두고, **앱을 백그라운드로 보냈다 다시 열 때** 적용한다. 완전 종료 후 재시작만으로는 적용되지 않는다. 계약 = [ARCHITECTURE.md §6](ARCHITECTURE.md).
+`@capgo/capacitor-updater` — 정적 호스팅(`https://levain-ota.vercel.app`, 서버 로직 없음). 호스트는 Vercel Pro 유지. 주소는 JS(`ota.ts` `OTA_BASE` · `remoteAssets.ts` `ASSET_BASE`)에만 박혀 있다. 앱이 부팅 시 매니페스트를 읽어 새 버전이면 받아 두고, **앱을 백그라운드로 보냈다 다시 열 때** 적용한다. 완전 종료 후 재시작만으로는 적용되지 않는다.
 
 | 되는 것 (웹 자산, `dist/`에 들어가는 전부) | 안 되는 것 (APK/AAB 재배포 필요) |
 |---|---|

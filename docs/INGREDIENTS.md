@@ -9,10 +9,10 @@
 ## 빵과 다른 것
 
 - 빌더 `scripts/ingredients/<id>.ts`(`IngredientBuilder`) · 레퍼런스 `assets/ingredients/src/<id>[-2|-3].png`(형태·비율 정본, 색 정본은 `assets/prompts/ingredients/<id>.json`) · 공유 유틸은 `scripts/breads/lib.ts`를 `../breads/lib`로 그대로 쓴다. 파일명이 `breadlab`인 건 개명 비용(명령줄·핸드오프 깨짐) 때문이고 실제 축은 `?family=`다.
-- 새 재료 흐름: 그록 3뷰 저장(프롬프트 = `assets/prompts/INGREDIENTS_PASTE*.md`) → 빌더 작성(메시 ≤2, 텍스처는 기본 0장) → `breadlab-shot.mjs "family=ingredient&id=<id>&compare=1|…"`로 검수 → `npm run ingredients:export -- <id>` → `check-budget` → `ingredients:thumbs` → `npm test` · `npm run build`. 명령 정본 = package.json.
+- 새 재료 흐름: 그록 3뷰 저장(프롬프트 정본 = `assets/prompts/ingredients/`) → 빌더 작성(메시 ≤2, 텍스처는 기본 0장) → `breadlab-shot.mjs "family=ingredient&id=<id>&compare=1|…"`로 검수 → `npm run ingredients:export -- <id>` → `check-budget` → `ingredients:thumbs` → `npm test` · `npm run build`. 명령 정본 = package.json.
 - `src/sim/ingredients.ts`에 재료가 있어야 도감에 뜬다(호환성 행 ≥1 — 죽은 재료는 테스트가 막는다).
 - 현행 정본은 빌더 `.ts`다. `assets/ingredients/specs/*.json`은 최초 조형 시점의 기록이라 이후 수리의 수치가 역전사되지 않았다. 「스펙 먼저, 코드는 전사」는 새 재료를 만들 때만 적용한다.
-- 게이트는 넷이다(상세 `assets/ingredients/work/CRIB.md`): 런타임 파리티(`roundtrip=1`) · 예산 · mesh ≤2 · 64px 판독. img2threejs 스킬 단계는 강제가 아니다.
+- 게이트는 넷이다: 런타임 파리티(`roundtrip=1`) · 예산 · mesh ≤2 · 64px 판독. img2threejs 스킬 단계는 강제가 아니다.
 
 ## 게이트 — 수치가 맞아도 화면이 맞는 건 아니다
 

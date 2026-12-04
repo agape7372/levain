@@ -1,7 +1,7 @@
 # 르방이 — 비주얼·게임필
 
 > **정본 선언**: 씬 구성·연출·UI 룩의 원칙은 이 문서, **수치·uniform·색 값은 코드가 정본**이다(이 문서에 복제하지 않는다).
-> 게임 규칙·수치는 [GDD.md](GDD.md), 코드 계약은 [ARCHITECTURE.md](ARCHITECTURE.md). 이력은 git 로그.
+> 이력은 git 로그.
 > 원칙: **무캐릭터** — 눈·표정·하트·별·반짝이 금지(사용자 확정 컨셉). 이펙트는 전부 다이제틱(밀가루·물·김·기포). 코지 톤(베이지·크림·테라코타·절차 범프), 텍스처 fetch 0.
 
 ## 0. 프로토타입 자산 판정
@@ -85,7 +85,7 @@ uniform 정본: `src/render/dough/dough.vert.glsl` · `dough.frag.glsl`(반죽),
 
 ### 4-2. 빵굽기 (v1 = 카드 리절트/쇼케이스)
 
-- 절차적 3D 시퀀스(떼기→morph→김)는 미구현(GDD §11 백로그). v1은 confirm 모달 → `showResult()`(`ui/screens/recipes.ts`) → GLB가 있으면 §4-6 쇼케이스, 없으면 결과 카드. **판정 커밋은 시작 시**(pendingBake), 연출은 재생일 뿐.
+- 절차적 3D 시퀀스(떼기→morph→김)는 미구현. v1은 confirm 모달 → `showResult()`(`ui/screens/recipes.ts`) → GLB가 있으면 §4-6 쇼케이스, 없으면 결과 카드. **판정 커밋은 시작 시**(pendingBake), 연출은 재생일 뿐.
 - 굽는 사이 오븐막(`ui/components/ovenVeil.ts`): 글자·등급 0, 색 온도와 타이밍만. 등급은 막이 걷힐 때 처음 보인다. 탭·백 = 넘기기, `prefers-reduced-motion` = 짧은 페이드. 결과음·햅틱·걷기 타이머는 **결과가 보이는 순간**에 돈다. 감상 진입(3D로 보기)에는 막을 띄우지 않는다.
 
 ### 4-3. 부활 의식

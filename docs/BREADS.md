@@ -77,4 +77,4 @@
 
 ## 옛 절차 (옛 GLB를 고칠 때만)
 
-`scripts/breads/<id>.ts`(`BreadBuilder`) + breadlab(`breadlab.html?id=<id>`, 캡처 `node scripts/breadlab-shot.mjs "id=<id>&compare=1|&shot=1&azimuth=90|&shot=1&roundtrip=1" out.png`) + `npm run breads:export -- <id>`. 소비 계약(런타임 Lambert 강제·리핏)은 `scripts/breads/types.ts` 주석이 정본. 함정·마감 계약은 `assets/breads/work/CRIB.md`. 게이트는 Blender 경로와 같은 넷(런타임 파리티 `roundtrip=1` · 예산 · mesh ≤2 · 64px 판독)이다.
+`scripts/breads/<id>.ts`(`BreadBuilder`) + breadlab(`breadlab.html?id=<id>`, 캡처 `node scripts/breadlab-shot.mjs "id=<id>&compare=1|&shot=1&azimuth=90|&shot=1&roundtrip=1" out.png`) + `npm run breads:export -- <id>`. 소비 계약(런타임 Lambert 강제·리핏)은 `scripts/breads/types.ts` 주석이 정본. 게이트는 Blender 경로와 같은 넷(런타임 파리티 `roundtrip=1` · 예산 · mesh ≤2 · 64px 판독)이다.
