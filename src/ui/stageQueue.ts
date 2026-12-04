@@ -19,10 +19,10 @@ export function createStageQueue<T>(cheer: (ups: T[]) => void, isCovered: () => 
   let queue: T[] = [];
   let resuming = false;
   return {
-    /** 승급 통지 — 천이 덮였거나 복귀 처리 중이면 쌓고, 아니면 바로 연출 */
+    /** 승급 통지 — 천이 덮였거나 복귀 처리 중이거나 앞선 연출이 아직 대기 중이면 쌓고(순서 보존), 아니면 바로 연출 */
     offer(ups: T[]): void {
       if (ups.length === 0) return;
-      if (resuming || isCovered()) queue.push(...ups);
+      if (resuming || isCovered() || queue.length > 0) queue.push(...ups);
       else cheer(ups);
     },
     /** 복귀 처리(catch-up)를 감싼다 — 그 안에서 난 승급은 브리핑 뒤로 */

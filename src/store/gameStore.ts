@@ -22,7 +22,7 @@ import type { Clock } from '../platform/clock';
 import type { StorageAdapter } from '../platform/storage';
 import type { SaveEnvelope, SaveFlags, SaveSettings, StarterRecord } from './persistence';
 import {
-  SCHEMA_VERSION, defaultFlags, defaultSettings, emptyInventory, emptyLots, loadDetailed, save,
+  SCHEMA_VERSION, cleanStarterName, defaultFlags, defaultSettings, emptyInventory, emptyLots, loadDetailed, save,
 } from './persistence';
 import type { EconomyState } from './economy';
 import { earnedFlour, emptyEconomy, flourBalance } from './economy';
@@ -737,7 +737,7 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
         emit([{ type: 'labelLocked' }]);
         return;
       }
-      const trimmed = name.trim().slice(0, 12);
+      const trimmed = cleanStarterName(name);
       if (!trimmed) {
         emit([]);
         return;
@@ -757,7 +757,7 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
       const now = clock.now();
       advanceTo(now); // 떠나는(현 활성) 르방 정산 + 역행 방어
       const ordinal = env.nextStarterOrdinal;
-      const trimmed = (name ?? '').trim().slice(0, 12);
+      const trimmed = cleanStarterName(name ?? '');
       const rec: StarterRecord = {
         id: `s${ordinal}`, // ordinal은 재사용되지 않으므로 id도 영원히 유일
         name: trimmed || null,

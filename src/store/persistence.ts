@@ -373,6 +373,11 @@ function simOf(v: unknown): SimState | null {
   };
 }
 
+/** 르방 이름 — 12자로 자른 뒤 끝 공백까지 지운다. trim 뒤 slice 만 하면 'abcdefghijk '가 남아 저장→읽기 왕복에서 바뀐다(C1) */
+export function cleanStarterName(raw: string): string {
+  return raw.trim().slice(0, 12).trimEnd();
+}
+
 /** starter 항목 단위 관대 처리 — sim이 죽었으면 항목만 폐기 (collection 항목 관행) */
 function starterOf(v: unknown, fallbackOrdinal: number): StarterRecord | null {
   if (!isObject(v)) return null;
@@ -380,7 +385,7 @@ function starterOf(v: unknown, fallbackOrdinal: number): StarterRecord | null {
   if (sim === null) return null;
   const ordinal = Math.max(1, Math.round(num(v.ordinal, 1, Number.MAX_SAFE_INTEGER, fallbackOrdinal)));
   const id = typeof v.id === 'string' && v.id ? v.id : `s${ordinal}`;
-  const rawName = typeof v.name === 'string' ? v.name.trim().slice(0, 12) : '';
+  const rawName = typeof v.name === 'string' ? cleanStarterName(v.name) : '';
   return { id, name: rawName || null, ordinal, sim };
 }
 

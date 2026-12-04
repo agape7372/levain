@@ -235,8 +235,8 @@ export function deriveSnapshot(state: SimState, now: number): Snapshot {
     moldDeadAt: wallFor(b.moldDead),
     kahm,
     hasFlake: state.flake !== null,
-    // actions.split의 게이트와 같은 식 — 두 곳이 어긋나면 눌리는데 막히는 버튼이 된다
-    canSplit: state.mass - SEED_G >= SPLIT_MIN_G && effMs >= splitGateH(state) * HOUR,
+    // applyAction의 곰팡이 차단 + actions.split의 게이트와 같은 식 — 어긋나면 눌리는데 막히는 버튼이 된다
+    canSplit: phase !== 'moldy' && state.mass - SEED_G >= SPLIT_MIN_G && effMs >= splitGateH(state) * HOUR,
     splitReadyAt: wallFor(splitGateH(state)),
     // recipes.canBakeDiscard의 쿨다운 항과 같은 식
     discardReady: state.lastDiscardBakeAt === null || state.lastDiscardBakeAt < state.lastFedAt,
