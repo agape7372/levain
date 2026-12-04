@@ -13,7 +13,13 @@ import { emptyEconomy } from '../src/store/economy';
 
 const ROOT = resolve(__dirname, '..');
 const rel = (p: string): string => relative(ROOT, p).split(sep).join('/');
-const read = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
+// 한 번만 읽는다 — 문서 절 검사가 파일마다 문서 수만큼 다시 읽어 부하 때 30초를 넘겼다
+const SOURCE = new Map<string, string>();
+const read = (p: string): string => {
+  let s = SOURCE.get(p);
+  if (s === undefined) SOURCE.set(p, (s = readFileSync(join(ROOT, p), 'utf8')));
+  return s;
+};
 
 function filesUnder(dir: string, exts: string[]): string[] {
   const out: string[] = [];
@@ -226,6 +232,14 @@ describe('그 밖의 고정 규칙', () => {
     expect(counts).toEqual(ALLOW);
   });
 
+  // 2026-12-05 제거 실험: 18판 중 5판이 import 쉼표 뒤 공백을 빠뜨렸다(조건 무관) — 산문 대신 여기서 잡는다
+  it('import · export 목록은 쉼표 뒤에 공백을 둔다', () => {
+    const files = [...SRC_TS, ...filesUnder('tests', ['.ts'])];
+    const bad = files.flatMap((f) => [...read(f).matchAll(/^(?:import|export)\s+(?:type\s+)?\{([^}]*)\}/gm)]
+      .filter((m) => /,(?=\S)/.test(m[1])).map((m) => `${f}: ${m[0].slice(0, 60)}`));
+    expect(bad).toEqual([]);
+  });
+
   it('appId 는 Play 등록 후 변경 불가 (규칙 10) — 바꾸려면 사용자 확정부터', () => {
     expect(read('capacitor.config.ts')).toMatch(/appId:\s*'com\.zaballgam\.levain'/);
     expect(read('android/app/build.gradle')).toMatch(/applicationId\s+"com\.zaballgam\.levain"/);
@@ -238,13 +252,11 @@ describe('그 밖의 고정 규칙', () => {
     for (const d of DOCS) {
       const path = `docs/${d}.md`;
       if (!existsSync(join(ROOT, path))) continue;
-      const headings = read(path).split('\n').filter((l) => /^#{1,6}\s/.test(l));
+      const sections = new Set([...read(path).matchAll(/^#{1,6}\s+§?(\d+(?:-\d+)*)(?![\d-])/gm)].map((m) => m[1]));
       const re = new RegExp(`${d}(?:\\.md)?[^§\\n]{0,12}§(\\d+(?:-\\d+)*)`, 'g');
       for (const f of files) {
         for (const m of read(f).matchAll(re)) {
-          const sec = m[1];
-          const ok = headings.some((h) => new RegExp(`^#{1,6}\\s+§?${sec.replace(/-/g, '\\-')}(?![\\d-])`).test(h));
-          if (!ok) missing.push(`${f} → ${d} §${sec}`);
+          if (!sections.has(m[1])) missing.push(`${f} → ${d} §${m[1]}`);
         }
       }
     }
