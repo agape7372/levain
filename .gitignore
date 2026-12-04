@@ -21,3 +21,4 @@ __pycache__/
 
 # 로컬 검수 렌더 · Blender 중간 산출물 (scripts/glb-shot.mjs · scripts/blender-export.mjs)
 .work/
+.eslintcache

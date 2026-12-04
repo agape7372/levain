@@ -529,6 +529,7 @@ export const copy = {
     notifyMasterOff: '알림 받기를 먼저 켜 주세요',
     quiet: '방해 없는 시간',
     quietValue: (s: number, e: number) => (s === e ? '없음' : `${s}시부터 ${e}시까지`),
+    quietHour: (h: number) => `${h}시`,
     quietBody: '이 시간에 걸린 알림은 끝나는 시각에 보내요',
     quietFrom: '시작',
     quietTo: '끝',

@@ -300,7 +300,7 @@ function openQuietModal(api: GameApi): void {
     for (let h = 0; h < 24; h++) {
       const opt = document.createElement('option');
       opt.value = String(h);
-      opt.textContent = `${h}시`;
+      opt.textContent = copy.settings.quietHour(h);
       if (h === value) opt.selected = true;
       sel.appendChild(opt);
     }
