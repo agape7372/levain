@@ -1,9 +1,9 @@
 {
-  "version": "1.6.20",
-  "url": "https://levain-ota.vercel.app/bundles/1.6.20.zip",
-  "checksum": "596bb195bc5c96aead7183b8a2d0f7f2a060e9e48499f44974235be97b3f9833",
-  "size": 14886528,
-  "releasedAt": "2026-11-29T04:31:29.883Z",
+  "version": "1.6.21",
+  "url": "https://levain-ota.vercel.app/bundles/1.6.21.zip",
+  "checksum": "dc3480731ce89d07226c2a16e3d936045371ca98ac2e0b4ac659562e4281809c",
+  "size": 14886543,
+  "releasedAt": "2026-12-05T04:16:55.884Z",
   "minNative": "1.0",
-  "sig": "YKnNsKJb0xN607ZwtKRhT2IBe4Mk7M+dR1eI/O8oarcWJJj3hSzM4PHqDl7FVRPEHVahkZSPXW7VRZVbcS5s6w=="
+  "sig": "voQ+YAYZw0bVshHaOIXHbrSO5TWrSed2Gl4e3qCUade5diSw1wgx08afkpzIr1CwF+9Uf161nl0Ji6ftN9xUPg=="
 }
