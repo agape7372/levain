@@ -11,7 +11,7 @@ import type { GameApi } from '../gameApi';
 import { copy } from '../copy';
 import { stageUpExtras } from '../format';
 import { haptic } from '../../platform/haptics';
-import { sfxUnlock } from '../../audio/sounds';
+import { sfxBubble, sfxMixed, sfxUnlock } from '../../audio/sounds';
 import { ingredientArtNode } from '../screens/ingredientArt';
 import { breadThumb } from './recipeVisuals';
 
@@ -23,6 +23,22 @@ const LEAVE_MS = 240;
 const MAX_HERO = 3;
 const MAX_STRIP = 6;
 const MOTES = 14;
+// 빵 스트립 차례 착지(전리품 창 규칙 2026-12-06) — 카드가 뜬 뒤 STRIP_START부터 STEP마다 하나씩 내려앉는다.
+// 최대 7칸(MAX_STRIP + 외 N종)이라 마지막 착지는 1.27s — 상한 2.4s 안. 착지 = 떠오름이 거의 다 오른 순간.
+const STRIP_START_MS = 250;
+const STRIP_STEP_MS = 150;
+const LAND_AFTER_MS = 120;
+
+/**
+ * 스트립 칸의 시작 지연(ms)과 「한 단 더」 칸. 등급이 없는 게임이라 귀한 것 = 해금 단계가 홀로 가장 높은 빵
+ * (건뿌 「하나뿐인 것만」 꼴). 둘 이상이 같은 꼭대기면 아무도 아니다 — 승급 장은 전부 같은 단계라 늘 없음.
+ */
+export function stripPlan(stages: number[]): { delays: number[]; precious: number } {
+  const delays = stages.map((_, i) => STRIP_START_MS + i * STRIP_STEP_MS);
+  const top = Math.max(...stages);
+  const tops = stages.filter((s) => s === top).length;
+  return { delays, precious: stages.length >= 2 && tops === 1 ? stages.indexOf(top) : -1 };
+}
 
 interface Pending {
   ingredients: Set<IngredientId>;
@@ -33,7 +49,13 @@ interface Pending {
 
 let pending: Pending | null = null;
 let collectTimer: ReturnType<typeof setTimeout> | null = null;
-let current: { layer: HTMLElement; shownAt: number; dismissTimer: ReturnType<typeof setTimeout> | null } | null = null;
+let current: {
+  layer: HTMLElement;
+  shownAt: number;
+  dismissTimer: ReturnType<typeof setTimeout> | null;
+  /** 아직 안 난 착지 소리 — 착지 중 탭하면 남은 칸이 한 번에 나오고 이 소리는 버린다 */
+  landTimers: Array<ReturnType<typeof setTimeout>>;
+} | null = null;
 let queued: (() => void) | null = null;
 
 /** 재료 수량이 0→1이 된 직후(선물·구매·광고 배송·치트) 호출. 열린 빵 계산은 내부에서 한다. */
@@ -82,7 +104,7 @@ function openedBases(api: GameApi, ids: Set<IngredientId>): string[] {
 
 function present(api: GameApi, p: Pending): void {
   const show = (): void => {
-    const layer = build(api, p);
+    const { layer, lands } = build(api, p);
     document.getElementById('ui-root')?.appendChild(layer);
     requestAnimationFrame(() => layer.classList.add('show'));
     // 승급이 섞여 있으면 app.ts의 stageUp 분기가 이미 sfxUnlock·haptic('success')·기포 팝을 냈다 — 두 번 울리지 않는다
@@ -91,8 +113,22 @@ function present(api: GameApi, p: Pending): void {
       sfxUnlock();
     }
     const stay = p.stages.length > 0 ? AUTO_DISMISS_STAGE_MS : AUTO_DISMISS_MS;
-    current = { layer, shownAt: Date.now(), dismissTimer: setTimeout(() => dismiss(), stay) };
-    layer.addEventListener('pointerdown', () => dismiss());
+    // 착지 소리 — 기포 한 점(작게)을 칸이 내려앉는 시각에. 귀한 칸만 맑은 점(sfxMixed)을 한 겹 더
+    const landTimers = lands.map(({ at, precious }) => setTimeout(() => {
+      sfxBubble(0.6);
+      if (precious) sfxMixed();
+    }, at));
+    const lastLand = Math.max(0, ...lands.map((l) => l.at));
+    current = { layer, shownAt: Date.now(), dismissTimer: setTimeout(() => dismiss(), stay), landTimers };
+    layer.addEventListener('pointerdown', () => {
+      // 착지 중 첫 탭 = 남은 칸을 한 번에(움직임·남은 소리 끔), 그다음 탭 = 닫기
+      if (current?.layer === layer && !layer.classList.contains('settled') && Date.now() - current.shownAt < lastLand) {
+        for (const t of current.landTimers) clearTimeout(t);
+        layer.classList.add('settled');
+        return;
+      }
+      dismiss();
+    });
   };
 
   if (!current) {
@@ -123,12 +159,13 @@ function dismiss(): void {
   if (!c) return;
   current = null;
   if (c.dismissTimer) clearTimeout(c.dismissTimer);
+  for (const t of c.landTimers) clearTimeout(t);
   c.layer.classList.add('leaving');
   c.layer.classList.remove('show');
   setTimeout(() => c.layer.remove(), LEAVE_MS);
 }
 
-function build(api: GameApi, p: Pending): HTMLElement {
+function build(api: GameApi, p: Pending): { layer: HTMLElement; lands: Array<{ at: number; precious: boolean }> } {
   const layer = document.createElement('div');
   layer.className = 'celebrate-layer';
   layer.setAttribute('role', 'status');
@@ -206,13 +243,20 @@ function build(api: GameApi, p: Pending): HTMLElement {
   }
 
   // ── 열린 빵 스트립 ──
+  const lands: Array<{ at: number; precious: boolean }> = [];
   if (openedIds.length > 0) {
     const strip = document.createElement('div');
     strip.className = 'celebrate-strip';
-    openedIds.slice(0, MAX_STRIP).forEach((id, i) => {
+    const shown = openedIds.slice(0, MAX_STRIP);
+    const plan = stripPlan(shown.map((id) => recipeById(id)?.stage ?? 0));
+    const hasMore = openedIds.length > MAX_STRIP;
+    const delays = [...plan.delays];
+    if (hasMore) delays.push(STRIP_START_MS + shown.length * STRIP_STEP_MS); // 「외 N종」 칸도 차례에 선다
+    for (const [i, d] of delays.entries()) lands.push({ at: d + LAND_AFTER_MS, precious: i === plan.precious });
+    shown.forEach((id, i) => {
       const item = document.createElement('div');
-      item.className = 'celebrate-item';
-      item.style.setProperty('--i', String(i));
+      item.className = i === plan.precious ? 'celebrate-item precious' : 'celebrate-item';
+      item.style.setProperty('--d', `${delays[i]}ms`);
       item.appendChild(breadThumb(id));
       const name = document.createElement('span');
       name.className = 'name';
@@ -220,10 +264,10 @@ function build(api: GameApi, p: Pending): HTMLElement {
       item.appendChild(name);
       strip.appendChild(item);
     });
-    if (openedIds.length > MAX_STRIP) {
+    if (hasMore) {
       const more = document.createElement('div');
       more.className = 'celebrate-item more';
-      more.style.setProperty('--i', String(MAX_STRIP));
+      more.style.setProperty('--d', `${delays[MAX_STRIP]}ms`);
       more.textContent = copy.celebrate.moreBreads(openedIds.length - MAX_STRIP);
       strip.appendChild(more);
     }
@@ -234,5 +278,5 @@ function build(api: GameApi, p: Pending): HTMLElement {
   hint.className = 'celebrate-hint';
   hint.textContent = copy.celebrate.dismissHint;
   card.appendChild(hint);
-  return layer;
+  return { layer, lands };
 }

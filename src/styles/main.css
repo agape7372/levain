@@ -1174,10 +1174,11 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
 .celebrate-title { margin: 0; font-size: 17px; font-weight: 600; color: var(--ink); }
 .celebrate-sub { margin: 4px 0 0; font-size: var(--fs-cap); color: var(--ink-faint); }
 .celebrate-extra { margin: 8px 0 0; font-size: var(--fs-cap); color: var(--ink-soft); }
-/* 열린 빵 스트립 — 카드마다 70ms 시차로 크림→컬러 와이프(레시피 그리드의 just-unlocked와 같은 문법) + 살짝 떠오름 */
+/* 열린 빵 스트립 — 칸마다 0.15s 차례로 크림→컬러 와이프(레시피 그리드의 just-unlocked와 같은 문법) + 살짝 떠오름.
+   시작 지연 --d 와 착지 소리 시각은 celebrate.ts stripPlan 이 정한다(전리품 창 규칙 2026-12-06) */
 .celebrate-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .celebrate-item {
-  --i: 0;
+  --d: 250ms;
   width: 72px;
   display: flex;
   flex-direction: column;
@@ -1188,10 +1189,38 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
   -webkit-mask-size: 220% 100%;
   mask-size: 220% 100%;
   animation:
-    card-wipe 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.25s + var(--i) * 70ms) both,
-    item-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(0.25s + var(--i) * 70ms) both;
+    card-wipe 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both,
+    item-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
 }
 @keyframes item-rise { from { transform: translateY(8px); } to { transform: none; } }
+/* 한 단 더 — 홀로 가장 높은 단계의 빵만: 납작한 받침 위에 앉고, 착지 순간 빵만 한 번 더 폴짝 내려앉는다(빛·번짐 없음).
+   받침 색은 탭바 면(--bg-deep) — 크림은 카드 바탕과 거의 같아 안 보였다 */
+.celebrate-item.precious .art { position: relative; isolation: isolate; }
+.celebrate-item.precious .art::before {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: 1px;
+  width: 54px; height: 14px;
+  margin-left: -27px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  z-index: -1;
+}
+.celebrate-item.precious .art > * {
+  animation: bread-settle 0.34s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) + 120ms) both;
+}
+@keyframes bread-settle {
+  0% { transform: none; }
+  40% { transform: translateY(-4px); }
+  72% { transform: scale(1.05, 0.95); }
+  100% { transform: none; }
+}
+/* 착지 중 탭 = 남은 칸이 한 번에 자리에 (celebrate.ts) */
+.celebrate-layer.settled .celebrate-item,
+.celebrate-layer.settled .celebrate-item .art > *,
+.celebrate-layer.settled .hero-art { animation: none; -webkit-mask-image: none; mask-image: none; }
+.celebrate-layer.settled .mote { display: none; }
+@keyframes cele-appear { from { visibility: hidden; } to { visibility: visible; } }
 .celebrate-item .art { width: 48px; height: 44px; display: grid; place-items: center; }
 .celebrate-item .art img { width: 44px; height: 44px; object-fit: contain; }
 .celebrate-item .art svg { width: 44px; height: 33px; }
@@ -1212,9 +1241,11 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
 /* opacity 0.8을 걷었다 — 2.89:1로 안 읽혔다(T5-05). 위계는 크기(캡션)와 색이 이미 말한다 */
 .celebrate-hint { margin: 12px 0 0; font-size: var(--fs-cap); color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
-  .celebrate-card, .hero-art, .celebrate-item, .chip-forms { animation: none !important; }
+  .celebrate-card, .hero-art, .celebrate-item .art > *, .chip-forms { animation: none !important; }
   .mote { display: none; }
-  .celebrate-item { -webkit-mask-image: none; mask-image: none; }
+  /* 움직임은 끄고 차례만 남긴다 — 칸이 제 착지 시각에 그 자리에 바로 나타난다(소리도 그 시각) */
+  .celebrate-item { -webkit-mask-image: none; mask-image: none; animation: cele-appear 0s var(--d) both !important; }
+  .celebrate-layer.settled .celebrate-item { animation: none !important; }
   /* 모달 열림(scale·opacity)과 토스트 전환도 끈다(T5-17) — 값은 그대로 바뀌고 움직임만 없다. 3D 씬은 별개 */
   .modal-backdrop, .modal-card, .toast { transition: none; }
 }
