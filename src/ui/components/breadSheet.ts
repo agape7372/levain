@@ -310,7 +310,7 @@ export function openBreadSheet(
     if (reason === 'ingredient' && selected) {
       return copy.recipes.needIngredient(copy.recipes.ingredientNames[selected.ingredientId]);
     }
-    if (reason === 'pantry') return copy.pantry.notEnough(recipe.cost);
+    if (reason === 'pantry') return copy.pantry.notEnough(recipe.cost, api.pantry());
     return copy.recipes.lockedHint(copy.stage.names[recipe.stage]);
   };
 
@@ -351,7 +351,7 @@ export function openBreadSheet(
     // 통 부족은 **진입 차단이 아니라 탭 응답**이다(2026-09-03 개편) — 원가·부족량이 시트 머리에
     // 이미 적혀 있으니 문을 잠그는 것보다 이유를 말하는 쪽이 정보가 많다.
     if (isBread && api.pantry() < recipe.cost) {
-      toast(copy.pantry.notEnough(recipe.cost));
+      toast(copy.pantry.notEnough(recipe.cost, api.pantry()));
       return;
     }
     handle.close();

@@ -141,7 +141,7 @@ export const copy = {
     // 힌트 문구는 없앴다(2026-08-26) — 물건이 놓여 있으면 눌러본다. 라벨이 하던 일은
     // 탭 응답(split.blocked*)과 설명서(help)가 대신한다.
     lastWarn: '이걸 구우면 보관해둔 르방이 다 없어져요',
-    notEnough: (need: number) => `보관해둔 르방이 ${need}g 필요해요`,
+    notEnough: (need: number, have: number) => `보관해둔 르방이 ${need}g 필요해요 · 지금 ${have}g`,
     // 통 반죽 품질 (2026-09-05, GDD §6-2 개정 — 등급은 화면의 르방이 아니라 통에서 나가는 반죽이 정한다).
     // 레시피 상태 줄 오른쪽 캡션 = 발효력 밴드 + 산미 밴드. 두 어절만 ' · '로 잇는다(문장 아님).
     quality: {

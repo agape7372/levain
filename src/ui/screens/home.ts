@@ -7,6 +7,7 @@ import { openMoldModal } from '../components/moldModal';
 import { openObserveCard } from '../components/observeCard';
 import { openSettings } from '../components/settingsModal';
 import { toast } from '../components/toast';
+import { feedOneTap } from '../feedFlow';
 import type { GameApi } from '../gameApi';
 import type { FeedRatio, Flour, Location, SimEvent, Snapshot } from '../../sim';
 import {
@@ -212,6 +213,10 @@ export function createHomeScreen(
       // 부활 의식 — 실온 확인 후 급여 (비율 선택 없이 기본 1:1:1, 의식은 담백하게)
       const events = api.dispatch({ type: 'feed', ratio: '1:1:1' });
       if (events.some((e) => e.type === 'needRoom')) toast(copy.revive.needRoom);
+      return;
+    }
+    if (feedOneTap(snap.stage, snap.phase)) {
+      api.dispatch({ type: 'feed', ratio: '1:1:1' }); // 고를 것 하나 · 배고플 때 = 한 번에(가루는 쓰던 것)
       return;
     }
     openRatioModal(snap);
