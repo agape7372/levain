@@ -1,9 +1,57 @@
 // WebAudio 전량 합성 — 에셋 0 (VISUAL §6). 첫 제스처에서 생성·resume, hidden 시 suspend.
 // 마스터: Gain 0.25 → LPF 3kHz. 리버브 금지. 휴면 진입 = 무음(침묵이 표현).
+// 버스 셋(mix.ts): reward · action → 마스터, ambient → 차폐 LPF → 마스터. 큰 소리는 작은 줄을 눌러 둔다(더킹).
+
+import { type Bus, type DuckState, type Place, DUCK_NONE, admitAmbient, applyDuck, occlusion } from './mix';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = false;
+const buses: Partial<Record<Bus, GainNode>> = {};
+let ambientLpf: BiquadFilterNode | null = null;
+let ambientPlace = 1; // 차폐 게인 — 더킹 배율과 곱한다
+let duckState: DuckState = DUCK_NONE;
+let placeSource: (() => Place) | null = null;
+
+/** 병 자리(냉장 · 천 덮개)를 물어볼 곳 — 배경 기포를 낼 때마다 읽는다 */
+export function setAudioPlaceSource(fn: () => Place): void {
+  placeSource = fn;
+}
+
+function bus(b: Bus): GainNode | null {
+  return buses[b] ?? master;
+}
+
+/** 큰 소리가 나기 직전 — action · ambient 줄을 눌렀다가 holdS 뒤 0.25s에 걸쳐 푼다 */
+function duck(kind: 'reward' | 'action'): void {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  duckState = applyDuck(duckState, kind, t);
+  const a = buses.action;
+  const m = buses.ambient;
+  if (a) {
+    a.gain.cancelScheduledValues(t);
+    a.gain.setTargetAtTime(duckState.action, t, 0.015);
+    a.gain.setTargetAtTime(1, duckState.until, 0.08);
+  }
+  if (m) {
+    m.gain.cancelScheduledValues(t);
+    m.gain.setTargetAtTime(duckState.ambient * ambientPlace, t, 0.015);
+    m.gain.setTargetAtTime(ambientPlace, duckState.until, 0.08);
+  }
+}
+
+/** 배경 기포 직전 — 차폐 필터 · 게인을 지금 자리에 맞춘다 */
+function placeAmbient(): void {
+  if (!ctx || !ambientLpf || !buses.ambient || !placeSource) return;
+  const o = occlusion(placeSource());
+  const t = ctx.currentTime;
+  ambientLpf.frequency.setTargetAtTime(o.hz, t, 0.05);
+  if (o.gain !== ambientPlace) {
+    ambientPlace = o.gain;
+    if (t >= duckState.until) buses.ambient.gain.setTargetAtTime(o.gain, t, 0.05);
+  }
+}
 
 export function setMuted(m: boolean): void {
   muted = m;
@@ -28,6 +76,16 @@ export function unlockAudio(): void {
     lpf.type = 'lowpass';
     lpf.frequency.value = 3000;
     master.connect(lpf).connect(ctx.destination);
+    for (const b of ['reward', 'action', 'ambient'] as const) {
+      const g = ctx.createGain();
+      buses[b] = g;
+      if (b === 'ambient') {
+        ambientLpf = ctx.createBiquadFilter();
+        ambientLpf.type = 'lowpass';
+        ambientLpf.frequency.value = 3000;
+        g.connect(ambientLpf).connect(master);
+      } else g.connect(master);
+    }
   }
   ensureCtx();
 }
@@ -39,8 +97,9 @@ export function resumeAudio(): void {
   if (ctx?.state === 'suspended') void ctx.resume();
 }
 
-function tone(freq: number, at: number, dur: number, type: OscillatorType, peak: number, glideTo?: number): void {
-  if (!ctx || !master) return;
+function tone(freq: number, at: number, dur: number, type: OscillatorType, peak: number, glideTo?: number, to: Bus = 'action'): void {
+  const out = bus(to);
+  if (!ctx || !out) return;
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = type;
@@ -49,34 +108,40 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType, peak:
   g.gain.setValueAtTime(0, at);
   g.gain.linearRampToValueAtTime(peak, at + 0.005);
   g.gain.exponentialRampToValueAtTime(0.0004, at + dur);
-  osc.connect(g).connect(master);
+  osc.connect(g).connect(out);
   osc.start(at);
   osc.stop(at + dur + 0.02);
 }
 
 let bubbleVoices = 0;
 
-/** 기포 뽀글 — sine 400→700Hz 글라이드, 피치 ±15% 랜덤, 동시 최대 3성. gain = 크기 배율(뜯긴 자리 가라앉음은 작게) */
-export function sfxBubble(gain = 1): void {
+/** 기포 뽀글 — sine 400→700Hz 글라이드, 피치 ±15% 랜덤, 동시 최대 3성. gain = 크기 배율(뜯긴 자리 가라앉음은 작게).
+ *  to = 'ambient'(기본, 혼자 터지는 기포 — 차폐 · 더킹 받음) | 'reward'(획득 연출 칸 착지처럼 보상 안무의 일부) */
+export function sfxBubble(gain = 1, to: Bus = 'ambient'): void {
   if (muted || !ensureCtx() || !ctx) return;
   if (bubbleVoices >= 3) return;
+  if (to === 'ambient') {
+    if (!admitAmbient(duckState, ctx.currentTime)) return; // 보상음 한가운데 — 뽀글을 얹지 않는다
+    placeAmbient();
+  }
   bubbleVoices++;
   setTimeout(() => bubbleVoices--, 140);
   const r = 1 + (Math.random() * 0.3 - 0.15);
-  tone(400 * r, ctx.currentTime, 0.12, 'sine', 0.5 * gain, 700 * r);
+  tone(400 * r, ctx.currentTime, 0.12, 'sine', 0.5 * gain, 700 * r, to);
 }
 
 /** 다 섞임(M4) — 맑은 사인 한 점 A6 + 옥타브 배음 약하게, 0.22s. sfxFed 2음보다 작다 */
-export function sfxMixed(): void {
+export function sfxMixed(to: Bus = 'action'): void {
   if (muted || !ensureCtx() || !ctx) return;
   const t = ctx.currentTime;
-  tone(1760, t, 0.22, 'sine', 0.3);
-  tone(3520, t, 0.12, 'sine', 0.05);
+  tone(1760, t, 0.22, 'sine', 0.3, undefined, to);
+  tone(3520, t, 0.12, 'sine', 0.05, undefined, to);
 }
 
 /** 밥 완료 — triangle 2음 C5→E5, 마림바 느낌 */
 export function sfxFed(): void {
   if (muted || !ensureCtx() || !ctx) return;
+  duck('action');
   const t = ctx.currentTime;
   tone(523.25, t, 0.35, 'triangle', 0.55);
   tone(659.25, t + 0.12, 0.4, 'triangle', 0.5);
@@ -85,11 +150,12 @@ export function sfxFed(): void {
 /** 해금·빵 완성 — triangle 3음 G4–C5–E5, 유일한 보상 사운드 */
 export function sfxUnlock(): void {
   if (muted || !ensureCtx() || !ctx) return;
+  duck('reward');
   const t = ctx.currentTime;
-  tone(392.0, t, 0.32, 'triangle', 0.5);
-  tone(523.25, t + 0.09, 0.34, 'triangle', 0.5);
-  tone(659.25, t + 0.18, 0.5, 'triangle', 0.48);
-  tone(987.77, t + 0.2, 0.4, 'triangle', 0.12); // 끝음 5도 배음 살짝
+  tone(392.0, t, 0.32, 'triangle', 0.5, undefined, 'reward');
+  tone(523.25, t + 0.09, 0.34, 'triangle', 0.5, undefined, 'reward');
+  tone(659.25, t + 0.18, 0.5, 'triangle', 0.48, undefined, 'reward');
+  tone(987.77, t + 0.2, 0.4, 'triangle', 0.12, undefined, 'reward'); // 끝음 5도 배음 살짝
 }
 
 /** 굽기 결과 — 보상 소리는 하나(G4–C5–E5)이고, 결과는 「어디까지 올라가느냐」로만 다르다.
@@ -100,10 +166,11 @@ export function sfxBaked(rungs: 2 | 3 | 4): void {
     return;
   }
   if (muted || !ensureCtx() || !ctx) return;
+  duck('reward');
   const t = ctx.currentTime;
-  tone(392.0, t, 0.32, 'triangle', 0.45);
-  tone(523.25, t + 0.09, rungs === 2 ? 0.45 : 0.34, 'triangle', 0.45);
-  if (rungs === 3) tone(659.25, t + 0.18, 0.5, 'triangle', 0.44);
+  tone(392.0, t, 0.32, 'triangle', 0.45, undefined, 'reward');
+  tone(523.25, t + 0.09, rungs === 2 ? 0.45 : 0.34, 'triangle', 0.45, undefined, 'reward');
+  if (rungs === 3) tone(659.25, t + 0.18, 0.5, 'triangle', 0.44, undefined, 'reward');
 }
 
 /** 부활 성공 — 재사용 조합 */
@@ -192,7 +259,7 @@ export function sfxStirStart(thick = 0.5): void {
   stirFilter.Q.value = 1.4;
   stirGain = ctx.createGain();
   stirGain.gain.value = 0;
-  stirSrc.connect(stirFilter).connect(stirGain).connect(master);
+  stirSrc.connect(stirFilter).connect(stirGain).connect(bus('action') ?? master);
   stirSrc.start();
 }
 
@@ -250,7 +317,8 @@ function noiseBurst(o: {
   /** 예약 시각(ctx 시계) — 없으면 지금 */
   at?: number;
 }): void {
-  if (muted || !ensureCtx() || !ctx || !master) return;
+  const out = bus('action');
+  if (muted || !ensureCtx() || !ctx || !out) return;
   const buf = ensureNoise();
   if (!buf) return;
   const src = ctx.createBufferSource();
@@ -266,7 +334,7 @@ function noiseBurst(o: {
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(o.peak, t + o.attack);
   g.gain.exponentialRampToValueAtTime(0.0004, t + o.dur);
-  src.connect(f).connect(g).connect(master);
+  src.connect(f).connect(g).connect(out);
   // 버퍼(1초)의 아무 데서나 시작 — 같은 소리가 매번 똑같이 들리지 않게
   src.start(t, Math.random() * 0.4);
   src.stop(t + o.dur + 0.05);

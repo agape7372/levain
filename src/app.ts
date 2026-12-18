@@ -18,7 +18,7 @@ import { beacon } from './platform/beacon';
 import { glbUrl, loadRemoteAssets } from './platform/remoteAssets';
 import { exportEnvelope, pickImportFile } from './platform/saveTransfer';
 import {
-  setMuted, sfxBubble, sfxFed, sfxRevived, sfxUnlock, suspendAudio, resumeAudio, unlockAudio,
+  setAudioPlaceSource, setMuted, sfxBubble, sfxFed, sfxRevived, sfxUnlock, suspendAudio, resumeAudio, unlockAudio,
   sfxStirStart, sfxStirUpdate, sfxStirEnd, sfxMixed, sfxCloth, sfxBaked, sfxPour, sfxSetDown, sfxPinch,
   sfxGrabUpdate, sfxTear, sfxFlop,
 } from './audio/sounds';
@@ -105,6 +105,8 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
   scene.snapParams(toRenderParams(store.getSnapshot())); // 앱 오픈 = 즉시 스냅
   scene.start();
   scene.setSeed(store.getActiveStarter().sim.createdAt); // 반점 자리 = 개체 정체성
+  // 소리 차폐 — 천이 덮였거나 냉장고 안이면 혼자 터지는 기포가 먹먹하게 들린다 (audio/mix.ts)
+  setAudioPlaceSource(() => ({ fridge: store.getSnapshot().location === 'fridge', covered: scene.isClothCovering() }));
 
   // 햅틱 예산: 젓기 세션당 첫 팝 1회만 — '희소' 규칙 (VISUAL §5 개정)
   let stirHapticUsed = false;

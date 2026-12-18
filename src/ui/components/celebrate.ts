@@ -115,8 +115,8 @@ function present(api: GameApi, p: Pending): void {
     const stay = p.stages.length > 0 ? AUTO_DISMISS_STAGE_MS : AUTO_DISMISS_MS;
     // 착지 소리 — 기포 한 점(작게)을 칸이 내려앉는 시각에. 귀한 칸만 맑은 점(sfxMixed)을 한 겹 더
     const landTimers = lands.map(({ at, precious }) => setTimeout(() => {
-      sfxBubble(0.6);
-      if (precious) sfxMixed();
+      sfxBubble(0.6, 'reward'); // 보상 안무의 일부 — 배경 기포처럼 눌리거나 걸러지지 않게
+      if (precious) sfxMixed('reward');
     }, at));
     const lastLand = Math.max(0, ...lands.map((l) => l.at));
     current = { layer, shownAt: Date.now(), dismissTimer: setTimeout(() => dismiss(), stay), landTimers };
