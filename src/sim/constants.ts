@@ -257,3 +257,8 @@ export const RECIPE_REWARD_FLOUR = 12;
 /** 솜씨 보상 (2026-11-17) — 빵 베이스마다(변형 포함 도감 최고 등급) good 이상 1회 · best면 추가 1회 */
 export const SKILL_GOOD_FLOUR = 12;
 export const SKILL_BEST_FLOUR = 24;
+
+/** 「유난히 잘 나온 판」(변동 보상) — 「최고」로 구운 빵이 이 확률로 특별해진다. 가루 · 해금 없음, 도감에 따로 센다 */
+export const SPECIAL_BAKE_CHANCE = 0.2;
+/** 천장 — 「최고」인데 특별이 안 나온 굽기가 이만큼 이어지면 다음 「최고」는 반드시 특별(최대 6판에 한 번) */
+export const SPECIAL_BAKE_PITY = 5;

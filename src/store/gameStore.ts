@@ -26,6 +26,7 @@ import {
 } from './persistence';
 import type { EconomyState } from './economy';
 import { earnedFlour, emptyEconomy, flourBalance } from './economy';
+import { luck01, rollSpecial } from './luck';
 
 /** 포그라운드 tick 주기 — rAF 아님. 게임 시간은 wall-clock이다 (ARCHITECTURE §2) */
 const TICK_MS = 5_000;
@@ -304,13 +305,15 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
       const key = e.variantId ?? e.recipeId;
       const prev = env.shared.collection[key];
       const grade = e.type === 'baked' ? e.grade : null;
-      const entry: CollectionEntry = prev
+      const special = e.type === 'baked' && e.special ? 1 : 0;
+      const base: CollectionEntry = prev
         ? {
             ...prev,
             bestGrade: grade === null ? prev.bestGrade : betterGrade(prev.bestGrade, grade),
             count: prev.count + 1,
           }
         : { bestGrade: grade, count: 1, firstAt: now, starterId: env.activeStarterId };
+      const entry: CollectionEntry = special ? { ...base, special: (prev?.special ?? 0) + special } : base;
 
       let inventory = env.shared.inventory;
       if (e.variantId && !prev) {
@@ -436,6 +439,21 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
     setEconomy({ feeds: economy().feeds + feeds, bakes: economy().bakes + bakes });
   }
 
+  /** 「최고」 굽기에 「유난히 잘 나온 판」을 굴린다 — 천장 셈(luckMiss)도 같은 델타에. 다른 이벤트는 그대로 */
+  function markSpecial(events: SimEvent[], now: number): SimEvent[] {
+    if (!events.some((e) => e.type === 'baked' && e.grade === 'best')) return events;
+    let miss = economy().luckMiss;
+    const seed = activeSim().createdAt;
+    const out = events.map((e): SimEvent => {
+      if (e.type !== 'baked' || e.grade !== 'best') return e;
+      const hit = rollSpecial(miss, luck01(now, seed, economy().bakes));
+      miss = hit ? 0 : miss + 1;
+      return hit ? { ...e, special: true } : e;
+    });
+    setEconomy({ luckMiss: miss });
+    return out;
+  }
+
   function emit(events: SimEvent[]): void {
     for (const fn of [...listeners]) fn(snap, events);
   }
@@ -512,6 +530,7 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
       const pick = action.type === 'bake' ? pickFor(action.recipeId) : null;
       const act = withHouseContext(action, pick);
       res = pantryGate(act, now) ?? applyAction(activeSim(), act, now);
+      res = { ...res, events: markSpecial(res.events, now) };
       setActiveSim(res.state);
       // 급여로 승급하면 단계 보상·stageMax가 이 dispatch의 델타·persist에 같이 든다(T1-06)
       syncStageMax(now);

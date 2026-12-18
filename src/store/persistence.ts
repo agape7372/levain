@@ -171,6 +171,7 @@ function collectionOf(v: unknown): Record<string, CollectionEntry> {
       firstAt,
       // 어느 르방이 처음 구웠나 — 없어도 기록은 산다 (v1 이월분은 마이그레이션이 채움)
       ...(typeof raw.starterId === 'string' && raw.starterId ? { starterId: raw.starterId } : {}),
+      ...(num(raw.special, 0, Number.MAX_SAFE_INTEGER, 0) >= 1 ? { special: Math.round(num(raw.special, 0, Number.MAX_SAFE_INTEGER, 0)) } : {}),
     };
   }
   return out;
@@ -204,6 +205,7 @@ function economyOf(v: unknown): EconomyState {
     exchanged: int(v.exchanged),
     spent: int(v.spent),
     gifted: bool(v.gifted, d.gifted),
+    luckMiss: Math.round(num(v.luckMiss, 0, 99, 0)),
   };
 }
 

@@ -308,6 +308,8 @@ export const copy = {
     grades: { best: '최고예요', good: '잘 구웠어요', flat: '조금 납작해요. 그래도 맛있어요' },
     /** 카드·선반 타일용 짧은 판 — 145px 열에 문장을 넣지 않는다. 시트 정보 행·결과 카드는 전문(grades) */
     gradesShort: { best: '최고', good: '잘 구움', flat: '조금 납작' },
+    /** 「최고」 위의 드문 한 판(store/luck.ts) — 결과 줄 끝에 붙는다 */
+    special: '유난히 잘 나왔어요',
     /** 횟수 짧은 판 — 카드·타일·정보 행 값 */
     times: (n: number) => `${n}번`,
     // 정보 행(k/v) 라벨 — 시트 머리·결과 카드 (2026-09-05, ' · ' 체인 문장 대체)
@@ -315,6 +317,8 @@ export const copy = {
       need: '필요',
       pantry: '보관',
       best: '최고',
+      /** 「유난히 잘 나온 판」 횟수 — 1번 이상일 때만 */
+      special: '유난히',
       count: '횟수',
       variants: '변형',
       first: '처음',

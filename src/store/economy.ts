@@ -28,10 +28,12 @@ export interface EconomyState {
   spent: number;
   /** 첫 재료 선물 수령 여부 (온보딩 §9 — 기존 저장본도 키 부재 = 미수령이라 받는다) */
   gifted: boolean;
+  /** 「최고」인데 「유난히」가 안 나온 굽기가 이어진 수 — 천장 셈(store/luck.ts). 이 구조에서 유일하게 0으로 돌아가는 값 */
+  luckMiss: number;
 }
 
 export const emptyEconomy = (): EconomyState => ({
-  feeds: 0, bakes: 0, stageMax: 0, exchanged: 0, spent: 0, gifted: false,
+  feeds: 0, bakes: 0, stageMax: 0, exchanged: 0, spent: 0, gifted: false, luckMiss: 0,
 });
 
 const BASE_RECIPE_IDS: ReadonlySet<string> = new Set(RECIPES.map((r) => r.id));

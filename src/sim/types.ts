@@ -26,6 +26,8 @@ export interface CollectionEntry {
   firstAt: number;
   /** 처음 구운 르방 id — v1 이월분은 starters[0] (확장기획 §5-4) */
   starterId?: string;
+  /** 「유난히 잘 나온 판」 횟수 — 부재 = 0 (store/luck.ts) */
+  special?: number;
 }
 
 export interface SimState {
@@ -126,7 +128,8 @@ export type SimEvent =
   | { type: 'ratioLocked'; ratio: FeedRatio }
   | { type: 'moved'; to: Location }
   | { type: 'locationLocked' }  // 냉장 미해금
-  | { type: 'baked'; recipeId: string; grade: BakeGrade; variantId?: string }
+  // special = 「유난히 잘 나온 판」 — sim이 아니라 store가 붙인다(flourEarned와 같은 선례, store/luck.ts)
+  | { type: 'baked'; recipeId: string; grade: BakeGrade; variantId?: string; special?: boolean }
   // counted = 굽기 미션 계수 대상(직전 discard 굽기에서 벽시계 6h↑, 처음이면 참)
   | { type: 'bakedDiscard'; recipeId: string; variantId?: string; counted: boolean }
   // reason 'pantry' = 보관 통 부족. sim은 통을 모르므로 이 사유만 store가 낸다 (gameStore.doDispatch)

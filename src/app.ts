@@ -574,6 +574,11 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
               // 보상 소리는 하나이고 결과는 「어디까지 올라가느냐」로만 다르다 (sounds.sfxBaked)
               sfxBaked(BAKE_NOTES[e.grade]);
               haptic('success');
+              if (e.special) {
+                // 「유난히 잘 나온 판」 — 세 음이 다 오른 뒤 맑은 점 하나 + 김 한 번 더(다이제틱). 소리는 보상 줄
+                setTimeout(() => sfxMixed('reward'), 620);
+                setTimeout(() => { if (scene.isShowcasing()) scene.spawnSteam(); }, 900);
+              }
               // 자기가 심은 값일 때만 걷는다 — 3초 안에 또 구우면 두 번째 기록이 1초 만에 지워졌다 (T2-12)
               setTimeout(() => {
                 if (store.getEnvelope().flags.pendingBake === planted) store.setFlags({ pendingBake: null });

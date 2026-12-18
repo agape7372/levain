@@ -142,6 +142,7 @@ export function openBreadSheet(
       if (isBread && entry.bestGrade) {
         rows.push({ k: copy.recipes.rows.best, v: copy.recipes.grades[entry.bestGrade], grade: true });
       }
+      if (entry.special) rows.push({ k: copy.recipes.rows.special, v: copy.recipes.times(entry.special), grade: true });
       rows.push({ k: copy.recipes.rows.count, v: copy.recipes.times(entry.count) });
     }
     rows.push({ k: copy.recipes.rows.variants, v: copy.recipes.variantsOf(discovered, rules.length) });
@@ -334,7 +335,7 @@ export function openBreadSheet(
     const name = label ?? baseName;
     const baked = events.find((e): e is Extract<SimEvent, { type: 'baked' }> => e.type === 'baked');
     if (baked) {
-      const grade = copy.recipes.grades[baked.grade];
+      const grade = baked.special ? `${copy.recipes.grades[baked.grade]} · ${copy.recipes.special}` : copy.recipes.grades[baked.grade];
       showResult(deps, recipe, assetId, name, grade, true);
       return;
     }
@@ -412,6 +413,7 @@ export function openShelfCard(api: GameApi, key: string, deps: BreadSheetDeps): 
   if (recipe.kind === 'bread' && entry.bestGrade) {
     rows.push({ k: copy.recipes.rows.best, v: copy.recipes.grades[entry.bestGrade], grade: true });
   }
+  if (entry.special) rows.push({ k: copy.recipes.rows.special, v: copy.recipes.times(entry.special), grade: true });
   rows.push({ k: copy.recipes.rows.count, v: copy.recipes.times(entry.count) });
   rows.push({ k: copy.recipes.rows.first, v: dateText(entry.firstAt) });
   // 어느 르방으로 구웠는지 — 그 르방이 이미 없으면(곰팡이로 보냈거나 v1 이월분) **행 자체를 뺀다**.

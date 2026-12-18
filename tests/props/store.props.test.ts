@@ -80,7 +80,7 @@ const validEnvArb: fc.Arbitrary<SaveEnvelope> = fc
     economy: fc.record({
       feeds: fc.nat({ max: 500 }), bakes: fc.nat({ max: 500 }),
       stageMax: fc.integer({ min: 0, max: STAGES.length - 1 }),
-      exchanged: fc.nat({ max: 500 }), spent: fc.nat({ max: 500 }), gifted: fc.boolean(),
+      exchanged: fc.nat({ max: 500 }), spent: fc.nat({ max: 500 }), gifted: fc.boolean(), luckMiss: fc.nat({ max: 99 }),
     }),
     ads: fc.array(fc.record({ slot: fc.constantFrom('delivery', 'x'), at: tsArb.filter((t) => t >= 0) }), { maxLength: 6 }),
     lots: fc.array(lotArb, { maxLength: PANTRY_LOT_MAX }),
