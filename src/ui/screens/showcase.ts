@@ -32,6 +32,8 @@ export function createShowcaseScreen(
   const sub = document.createElement('div');
   sub.className = large ? 'showcase-headline large' : 'showcase-headline';
   const [head, why] = headline.split('\n');
+  // 최고 등급 굽기 결과면 빵 뒤에 따뜻한 후광(main.css --halo) — 루트 그라디언트의 맨 윗칸만 다르게 보인다
+  if (large && head === copy.recipes.grades.best) sub.classList.add('is-best');
   sub.textContent = head;
   top.append(title, sub);
   if (why) {
