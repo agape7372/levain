@@ -440,6 +440,22 @@ def('cloth-shop', { fx: ['F4'], mutates: true }, async (c) => {
   await c.clickSel('#tabs button:nth-child(1)');
 });
 
+// 시간대 창빛 — 픽스처 다음 날 네 때로 시계를 옮기고(앞으로만) 앱 복귀 신호로 다시 칠하게 한다
+def('daylight', { fx: ['F3'], mutates: true }, async (c) => {
+  await c.reset();
+  for (const [h, m] of [[7, 30], [12, 0], [17, 30], [22, 30]]) {
+    await c.page.evaluate(([hh, mm]) => {
+      const d = new Date(window.__qaNow);
+      if (d.getHours() * 60 + d.getMinutes() >= hh * 60 + mm) d.setDate(d.getDate() + 1);
+      d.setHours(hh, mm, 0, 0);
+      window.__qaNow = d.getTime();
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, [h, m]);
+    await sleep(500);
+    await c.snap(`daylight-${String(h).padStart(2, '0')}`);
+  }
+});
+
 def('jar', { core: true }, async (c) => {
   await c.reset();
   if (!(await c.exists('.pantry-jar')) || (await c.hidden('.pantry-jar'))) { await c.snapNote('항아리 없음'); return; }

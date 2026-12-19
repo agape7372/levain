@@ -48,6 +48,7 @@ import { adPrivacyOptionsRequired, adsAvailable, showAdPrivacyOptions, showRewar
 import { basesCompleted, missionViews } from './store/economy';
 import type { BakeGrade, NotifySlot, SimEvent } from './sim';
 import { ruleByVariantId } from './sim';
+import { startDaylight } from './ui/daylight';
 
 /** 굽기 결과 소리가 올라가는 음 수 — 등급이 높을수록 끝까지 (sounds.sfxBaked) */
 const BAKE_NOTES: Record<BakeGrade, 2 | 3 | 4> = { best: 4, good: 3, flat: 2 };
@@ -80,6 +81,7 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
   const uiRoot = document.getElementById('ui-root') as HTMLElement;
 
   const clock = deps.clock ?? systemClock;
+  startDaylight(stage, () => clock.now()); // 시간대 창빛 — 배경 무대만(ui/daylight.ts)
   const storage = deps.storage ?? createStorage();
   const notifier = createNotifier();
   // 저장 실패 토스트 — 주기 tick(60초) 저장도 이 경로를 타므로 30분에 1회만 말한다.
