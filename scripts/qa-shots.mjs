@@ -828,7 +828,9 @@ def('bake-why', { fx: ['F4'], mutates: true }, async (c) => {
   await c.clickNth('.recipe-card', 3);
   await sleep(450);
   await c.clickSel('.modal-footer .btn-primary');
-  await sleep(2800);
+  await sleep(1900);
+  await c.snap('bake-why-early'); // 공개 순서 — 이름은 있고 등급은 아직 떠오르는 중
+  await sleep(900);
   await c.snap(await c.has('.showcase-top') ? 'bake-why-3d' : 'bake-why-card');
   await c.reset();
   await c.clickSel('#tabs button:nth-child(1)');

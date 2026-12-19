@@ -660,6 +660,14 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
 /* 굽기 결과 둘째 줄 — 최고가 아닐 때 다음 길 한 줄(gradeWhy). 등급보다 한 단 낮게 */
 .showcase-why { font-size: var(--fs-cap); color: var(--ink-soft); margin-top: 6px; padding: 0 24px; }
 .rc-line { white-space: pre-line; }
+/* 굽기 결과 공개 순서(2026-12-19, Game-studio gacha-reveal 「침묵 뒤 공개」) — 빵 이름과 빵이 먼저, 한 박자 뒤 등급,
+   그다음 이유 한 줄. large = 굽기 결과만(선반 감상은 그대로). 오븐 막이 걷히는 0.9s와 겹쳐 등급이 막 끝에 떠오른다 */
+@keyframes sc-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.showcase-headline.large { animation: sc-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both; }
+.showcase-headline.large ~ .showcase-why { animation: sc-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both; }
+@media (prefers-reduced-motion: reduce) {
+  .showcase-headline.large, .showcase-headline.large ~ .showcase-why { animation: none; }
+}
 .showcase-bottom {
   position: absolute;
   bottom: 26px;
