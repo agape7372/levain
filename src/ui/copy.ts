@@ -616,6 +616,9 @@ export const copy = {
     daysHalf: (n: number) => `${n}일 반`,
     /** 절대 날짜 — 선반·결과 카드의 "처음 구운 날". 연도는 붙이지 않는다(한 해를 넘겨도 날짜만 말한다) */
     monthDay: (month: number, day: number) => `${month}월 ${day}일`,
+    /** 시계 시각 — 「내일 새벽 3시쯤」 「오늘 저녁 7시 반쯤」. 밥 비율 고르기의 결과 예고(clockText) */
+    dayWords: ['오늘', '내일', '모레'],
+    clock: (day: string, part: string, h: number, half: boolean) => `${day} ${part} ${h}시${half ? ' 반' : ''}쯤`,
   },
 } as const;
 

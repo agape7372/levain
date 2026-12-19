@@ -142,6 +142,32 @@ export function peakUntilText(atMs: number, nowMs: number): string {
   return diff >= HALF / 2 ? spanText(Math.round(diff / HALF) * HALF) : untilText(atMs, nowMs);
 }
 
+/** 하루 때 — 0~4 새벽 · 5~10 아침 · 11~16 낮 · 17~20 저녁 · 21~23 밤 */
+function dayPart(h: number): string {
+  if (h < 5) return '새벽';
+  if (h < 11) return '아침';
+  if (h < 17) return '낮';
+  if (h < 21) return '저녁';
+  return '밤';
+}
+
+/**
+ * 미래 시계 시각 — 「내일 새벽 3시쯤」. 30분 단위 반올림(예보라 「쯤」). 모레를 넘으면 상대 시간(untilText)으로.
+ * 쓰는 자리: 밥 비율 고르기 — 자는 시간에 부풀 비율을 놓기 **전에** 보이게(결과 예고).
+ */
+export function clockText(atMs: number, nowMs: number): string {
+  const HALF = 30 * 60_000;
+  const at = new Date(Math.round(atMs / HALF) * HALF);
+  const now = new Date(nowMs);
+  const dayDiff = Math.round(
+    (new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime()
+      - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86_400_000,
+  );
+  if (dayDiff < 0 || dayDiff > 2) return untilText(atMs, nowMs);
+  const h = at.getHours();
+  return copy.time.clock(copy.time.dayWords[dayDiff], dayPart(h), h % 12 || 12, at.getMinutes() >= 30);
+}
+
 /** 절대 날짜 — '8월 26일'. 선반 타일·결과 카드의 "처음 구운 날"(연도는 말하지 않는다) */
 export function dateText(ts: number): string {
   const d = new Date(ts);

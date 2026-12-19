@@ -1,6 +1,6 @@
 // 홈 — 캔버스 위 HUD 오버레이. 상태 문구 탭 = 관찰 카드, 반죽 탭 = poke(게임필).
 import { copy } from '../copy';
-import { activityBand, afterText, agoText, peakRangeText, peakUntilText, splitNow, statusKey } from '../format';
+import { activityBand, afterText, agoText, clockText, peakRangeText, peakUntilText, splitNow, statusKey } from '../format';
 import { confirmModal, hasOpenModal, openModal } from '../components/modal';
 import { openHelp } from '../components/helpModal';
 import { openMoldModal } from '../components/moldModal';
@@ -233,7 +233,7 @@ export function createHomeScreen(
     let selected: Choice = ratios.includes(lastRatio) ? lastRatio : '1:1:1';
 
     const items = new Map<Choice, HTMLButtonElement>();
-    const addItem = (key: Choice, nameText: string, hintText: string): void => {
+    const addItem = (key: Choice, nameText: string, hintText: string, whenText?: string): void => {
       const item = document.createElement('button');
       item.className = 'option-item';
       const name = document.createElement('span');
@@ -241,6 +241,13 @@ export function createHomeScreen(
       const hint = document.createElement('span');
       hint.className = 'hint';
       hint.textContent = hintText;
+      if (whenText) {
+        // 결과 예고 — 이 비율이면 언제 한창인지 시계 시각으로(자는 시간에 부풀 비율을 고르기 전에 보인다)
+        const when = document.createElement('span');
+        when.className = 'option-when';
+        when.textContent = whenText;
+        hint.append(when);
+      }
       item.append(name, hint);
       item.addEventListener('click', () => {
         selected = key;
@@ -249,7 +256,12 @@ export function createHomeScreen(
       items.set(key, item);
       wrap.appendChild(item);
     };
-    for (const r of ratios) addItem(r, r, copy.feed.ratioHint[r]);
+    // 한창때 가운데 — 지금 자리 · 쓰던 가루 기준(자세히의 범위 예보와 같은 식)
+    const peakMidAt = (r: FeedRatio): number => {
+      const mult = rateMult({ location: api.location(), flour: snap.flour });
+      return api.now() + (((RATIOS[r].peakStartH + RATIOS[r].peakEndH) / 2) * HOUR) / mult;
+    };
+    for (const r of ratios) addItem(r, r, copy.feed.ratioHint[r], clockText(peakMidAt(r), api.now()));
     // 냉장 갈 준비 — 밥(1:1:1) + 냉장 이동 묶음, 2탭을 1탭으로 (§7-1. 냉장 해금 후·냉장 밖에서만)
     if (snap.stage >= FRIDGE_STAGE && api.location() !== 'fridge') {
       addItem('fridgePrep', copy.feed.fridgePrep, copy.feed.fridgePrepHint);

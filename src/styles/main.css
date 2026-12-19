@@ -579,7 +579,9 @@ html {
   cursor: pointer;
   text-align: left;
 }
-.option-item .hint { font-size: var(--fs-cap); color: var(--ink-faint); }
+.option-item .hint { font-size: var(--fs-cap); color: var(--ink-faint); text-align: right; }
+/* 비율마다 한창때 시계 시각 — 힌트 아래 한 줄(2026-12-19 결과 예고) */
+.option-item .option-when { display: block; margin-top: 2px; color: var(--ink-soft); font-weight: 600; }
 .option-item.selected { border-color: var(--accent); background: var(--cream); }
 .option-item:disabled { opacity: 0.4; cursor: default; }
 
