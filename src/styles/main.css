@@ -807,6 +807,9 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .shelf-tile:active { transform: scale(0.98); }
+/* 「유난히」 표 — 선반에서도 자랑이 보이게(2026-12-19 루트 그라디언트). 등급 글자와 같은 크러스트색, 따뜻한 바탕 */
+.shelf-tile { position: relative; }
+.count-pill.is-special { background: color-mix(in srgb, var(--accent) 18%, var(--bg-soft)); color: var(--crust); }
 .shelf-tile .art { width: 96px; height: 92px; display: grid; place-items: center; }
 .shelf-tile .art img { width: 88px; height: 88px; object-fit: contain; }
 .shelf-tile .art svg { width: 84px; height: 63px; }

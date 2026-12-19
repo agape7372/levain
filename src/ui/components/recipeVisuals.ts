@@ -155,6 +155,8 @@ export interface ShelfTileView {
   countText: string;
   /** 처음 구운 날 — '8월 26일' */
   whenText: string;
+  /** 「유난히 잘 나온 판」을 한 번이라도 구웠으면 귀퉁이 표 글자(없으면 안 붙인다) */
+  specialText?: string;
 }
 
 /** 선반 타일 — 큰 아트 가운데 + 이름 2줄 + 등급·횟수 + 날짜. 탭 = 결과 카드(호출부) */
@@ -163,6 +165,7 @@ export function shelfTile(v: ShelfTileView): HTMLButtonElement {
   tile.type = 'button';
   tile.className = 'shelf-tile';
   tile.appendChild(breadThumb(v.artId, v.fallbackId));
+  if (v.specialText) tile.appendChild(el('span', 'count-pill is-special', v.specialText));
   tile.appendChild(el('div', 'name', v.name));
   const line = el('div', 'line');
   if (v.gradeShort) line.appendChild(el('span', 'grade', v.gradeShort));

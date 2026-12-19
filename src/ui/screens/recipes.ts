@@ -207,6 +207,7 @@ export function createRecipesScreen(
           gradeShort: entry.bestGrade ? copy.recipes.gradesShort[entry.bestGrade] : undefined,
           countText: copy.recipes.times(entry.count),
           whenText: dateText(entry.firstAt),
+          specialText: entry.special ? copy.recipes.rows.special : undefined,
         });
         tile.addEventListener('click', () => openShelfCard(api, item.key, deps));
         grid.appendChild(tile);

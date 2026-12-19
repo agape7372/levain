@@ -477,6 +477,32 @@ def('daylight-place', { fx: ['F3'], mutates: true }, async (c) => {
   }
 });
 
+// 선반 「유난히」 표 — 저장본의 도감 두 줄에 special을 심고 다시 열어 선반을 찍는다
+def('shelf-special', { fx: ['F4'], mutates: true }, async (c) => {
+  await c.page.evaluate((key) => {
+    const env = JSON.parse(localStorage.getItem(key));
+    const col = env.shared.collection;
+    for (const k of Object.keys(col)) col[k].special = 1;
+    localStorage.setItem(key, JSON.stringify(env));
+    // 다시 열 때 앱이 닫히며 메모리 상태로 덮어쓰지 않게 이 키 쓰기만 막는다(새 문서에선 풀린다)
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k !== key) orig.call(this, k, v); };
+  }, SAVE_KEY);
+  await c.page.reload();
+  await sleep(1500);
+  await c.reset();
+  await c.clickSel('#tabs button:nth-child(2)');
+  await sleep(400);
+  await c.clickSel('.recipes-seg button:nth-child(2)');
+  await sleep(500);
+  await c.snap('shelf-special');
+  await c.clickSel('.shelf-tile');
+  await sleep(500);
+  await c.snap('shelf-special-card');
+  await c.reset();
+  await c.clickSel('#tabs button:nth-child(1)');
+});
+
 def('jar', { core: true }, async (c) => {
   await c.reset();
   if (!(await c.exists('.pantry-jar')) || (await c.hidden('.pantry-jar'))) { await c.snapNote('항아리 없음'); return; }
