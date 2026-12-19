@@ -6,7 +6,7 @@
 // 멀티는 전부 이 층에서 — 활성 르방만 advance/dispatch하고, 비활성은 닫힌 함수 모델
 // 덕분에 그냥 둔다(전환 시 advance 1회면 정산 끝). 백그라운드 시뮬 0.
 import type {
-  Action, AdGrant, BriefingKey, CollectionEntry, DoughPick, DoughQuality, IngredientId, NotifyPlan,
+  Action, AdGrant, BriefingKey, ClothId, CollectionEntry, DoughPick, DoughQuality, IngredientId, NotifyPlan,
   PantryLot, SimEvent, SimState, Snapshot,
 } from '../sim';
 import {
@@ -20,9 +20,10 @@ import {
 } from '../sim';
 import type { Clock } from '../platform/clock';
 import type { StorageAdapter } from '../platform/storage';
-import type { SaveEnvelope, SaveFlags, SaveSettings, StarterRecord } from './persistence';
+import type { ClothState, SaveEnvelope, SaveFlags, SaveSettings, StarterRecord } from './persistence';
+import { CLOTH_PRICE } from '../sim/constants';
 import {
-  SCHEMA_VERSION, cleanStarterName, defaultFlags, defaultSettings, emptyInventory, emptyLots, loadDetailed, save,
+  SCHEMA_VERSION, cleanStarterName, defaultFlags, defaultSettings, emptyCloth, emptyInventory, emptyLots, loadDetailed, save,
 } from './persistence';
 import type { EconomyState } from './economy';
 import { earnedFlour, emptyEconomy, flourBalance } from './economy';
@@ -97,6 +98,12 @@ export interface GameStore {
   getFlour(): number;
   /** 가루로 원하는 재료 1개 사기. 잔액 부족·소프트캡 도달이면 false (무차감) */
   buyIngredient(id: IngredientId): boolean;
+  /** 천 덮개 — 산 무늬 · 덮는 무늬 (키 부재 = 린넨만) */
+  getCloth(): ClothState;
+  /** 천 무늬 사기 — 사면 바로 덮는다. 이미 있음 · 잔액 부족이면 false (무차감) */
+  buyCloth(id: ClothId): boolean;
+  /** 가진 무늬로 바꿔 덮기 — 없는 무늬면 false */
+  wearCloth(id: ClothId): boolean;
   /** 재료 1개를 가루로 되돌리기 (중복 정리). 재고 0이면 false */
   exchangeIngredient(id: IngredientId): boolean;
   /** 첫 재료 선물 1개 (온보딩 §9) — 이미 받았으면 false. 기존 저장본도 1회 받는다 */
@@ -201,6 +208,12 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
 
   const economy = (): EconomyState => env.shared.economy;
   const earnedNow = (): number => earnedFlour(economy(), env.shared.collection);
+
+  const cloth = (): ClothState => env.shared.cloth ?? emptyCloth();
+  const balance = (): number => flourBalance(economy(), env.shared.collection, cloth().owned);
+  function setCloth(next: ClothState): void {
+    env = { ...env, shared: { ...env.shared, cloth: next } };
+  }
 
   function setEconomy(patch: Partial<EconomyState>): void {
     env = { ...env, shared: { ...env.shared, economy: { ...economy(), ...patch } } };
@@ -634,14 +647,37 @@ export function createGameStore(deps: GameStoreDeps, envelope?: SaveEnvelope): G
     },
 
     getEconomy: () => economy(),
-    getFlour: () => flourBalance(economy(), env.shared.collection),
+    getFlour: () => balance(),
 
     buyIngredient(id: IngredientId): boolean {
       // 잔액·소프트캡을 **차감 전에** 확인 — 실패는 무차감 (무효 조합 규약과 같은 원칙)
-      if (flourBalance(economy(), env.shared.collection) < INGREDIENT_FLOUR_COST) return false;
+      if (balance() < INGREDIENT_FLOUR_COST) return false;
       if ((env.shared.inventory[id] ?? 0) >= INGREDIENT_SOFT_CAP) return false;
       setEconomy({ spent: economy().spent + INGREDIENT_FLOUR_COST });
       setInventory(id, (env.shared.inventory[id] ?? 0) + 1);
+      persist(clock.now());
+      emit([]);
+      return true;
+    },
+
+    getCloth: () => cloth(),
+
+    buyCloth(id: ClothId): boolean {
+      const c = cloth();
+      if (id === 'linen' || c.owned.includes(id)) return false;
+      if (balance() < CLOTH_PRICE[id]) return false;
+      // 값은 owned에서 파생(economy.clothSpent) — spent를 건드리지 않는다
+      setCloth({ owned: [...c.owned, id], on: id });
+      persist(clock.now());
+      emit([]);
+      return true;
+    },
+
+    wearCloth(id: ClothId): boolean {
+      const c = cloth();
+      if (id !== 'linen' && !c.owned.includes(id)) return false;
+      if (c.on === id) return true;
+      setCloth({ ...c, on: id });
       persist(clock.now());
       emit([]);
       return true;

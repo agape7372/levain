@@ -3,6 +3,7 @@
 // 위로 플릭(또는 탭)으로 걷는 오프닝 리추얼. 걷힌 뒤 visible=false로 예산 반납.
 import * as THREE from 'three';
 import { JAR_RADIUS, JAR_HEIGHT } from './jar';
+import type { ClothId } from '../sim';
 
 const CLOTH_R = JAR_RADIUS + 0.25;
 const OPEN_DUR = 0.6; // cubic-bezier(0.22,1,0.36,1) — 이징 3종의 '등장' 곡선 역재생 감각
@@ -32,16 +33,73 @@ const clothVert = /* glsl */ `
 const clothFrag = /* glsl */ `
   precision mediump float;
   uniform float uFade;
+  // 무늬 — 프래그먼트에만 있는 uniform이라 정밀도 충돌이 없다(uPuff는 varying으로 넘긴 이유가 그것)
+  uniform float uPattern;
+  uniform vec3 uBase;
+  uniform vec3 uInk;
+  uniform vec3 uBand;
   varying vec2 vUv;
   varying float vR;
   varying float vPuff;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  // 칸 가운데 0 · 가장자리 1 — 체크 · 줄무늬의 띠 재료
+  float tri(float x) { return abs(fract(x) - 0.5) * 2.0; }
   void main() {
-    // 린넨 결 — 초고주파 저진폭 직물 노이즈 (텍스처 fetch 0)
+    // 직물 결 — 초고주파 저진폭 노이즈 (텍스처 fetch 0). 모든 무늬 밑에 깐다
     float weave = sin(vUv.x * 210.0) * sin(vUv.y * 214.0);
-    vec3 linen = vec3(0.955, 0.93, 0.885) * (0.97 + 0.03 * weave);
-    // 고무줄 — 병 립 반경 부근 테라코타 밴드 (같은 메시, 프래그 착색)
+    vec3 cloth = uBase;
+    if (uPattern < 0.5) {
+      // 린넨
+    } else if (uPattern < 1.5) {
+      // 깅엄 체크 — 한 방향 띠는 중간색, 겹친 칸은 짙게
+      float k = (smoothstep(0.42, 0.58, tri(vUv.x * 9.0)) + smoothstep(0.42, 0.58, tri(vUv.y * 9.0))) * 0.5;
+      cloth = mix(uBase, uInk, k * 0.88);
+    } else if (uPattern < 2.5) {
+      // 줄무늬(티킹) — 굵은 띠 하나 + 가는 핀 줄 둘
+      float t = tri(vUv.x * 7.0);
+      float s = max(1.0 - smoothstep(0.14, 0.22, t), 0.7 * (1.0 - smoothstep(0.03, 0.07, abs(t - 0.62))));
+      cloth = mix(uBase, uInk, s * 0.92);
+    } else if (uPattern < 3.5) {
+      // 쪽빛 — 홀치기 염색의 물결 고리(가운데서 퍼지는 옅은 테)
+      vec2 q = vUv - 0.5;
+      float a = atan(q.y, q.x);
+      float m = smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(length(q) * 62.0 + 0.9 * sin(a * 7.0)));
+      cloth = mix(uBase, uInk, m * 0.6);
+    } else if (uPattern < 4.5) {
+      // 삼베 — 굵고 성긴 올. 올 사이 틈은 그늘, 올마다 굵기가 조금씩 다르다
+      float wx = sin(vUv.x * 120.0);
+      float wy = sin(vUv.y * 118.0);
+      float slub = hash(floor(vUv * vec2(60.0, 59.0)));
+      cloth = mix(uInk, uBase, 0.55 + 0.45 * wx * wy) * (0.95 + 0.07 * slub);
+      cloth *= 1.0 - 0.12 * smoothstep(0.7, 0.95, abs(wx)) * smoothstep(0.7, 0.95, abs(wy));
+    } else if (uPattern < 5.5) {
+      // 꽃수 — 엇갈린 칸마다 다섯 잎 꽃 한 송이, 수놓은 실 결 + 노란 꽃술
+      vec2 q = vUv * 6.0;
+      q.x += 0.5 * step(1.0, mod(floor(q.y), 2.0));
+      vec2 cell = floor(q);
+      vec2 f = fract(q) - 0.5;
+      float rnd = hash(cell);
+      float r = length(f);
+      float a = atan(f.y, f.x) + rnd * 6.283;
+      float petal = (1.0 - smoothstep(0.16, 0.19, r - 0.07 * cos(5.0 * a))) * (0.86 + 0.14 * sin(a * 26.0));
+      float core = 1.0 - smoothstep(0.035, 0.055, r);
+      cloth = mix(uBase, uInk, petal * 0.9);
+      cloth = mix(cloth, vec3(0.93, 0.78, 0.4), core);
+    } else {
+      // 조각보 — 줄마다 어긋난 조각 다섯 빛깔 + 바느질 솔기
+      vec2 q = vUv * vec2(4.0, 5.0);
+      q.x += hash(vec2(floor(q.y), 3.1)) * 0.9;
+      vec2 cell = floor(q);
+      vec2 f = fract(q);
+      float h = hash(cell);
+      vec3 pal = h < 0.2 ? uBase : h < 0.4 ? uInk : h < 0.6 ? vec3(0.91, 0.74, 0.72) : h < 0.8 ? vec3(0.87, 0.76, 0.48) : vec3(0.5, 0.57, 0.72);
+      float seam = 1.0 - smoothstep(0.025, 0.06, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+      cloth = mix(pal, pal * 0.78, seam);
+    }
+    cloth *= 0.97 + 0.03 * weave;
+    // 고무줄 — 병 립 반경 부근 밴드 (같은 메시, 프래그 착색). 색은 무늬마다(린넨 = 테라코타 #C4784A)
     float band = smoothstep(0.035, 0.012, abs(vR - ${(JAR_RADIUS + 0.02).toFixed(2)}));
-    vec3 col = mix(linen, vec3(0.769, 0.471, 0.29), band * 0.9); // #C4784A
+    vec3 col = mix(cloth, uBand, band * 0.9);
     // 가장자리 살짝 어둡게 — 천의 두께 암시
     float edge = smoothstep(${CLOTH_R.toFixed(2)}, ${(CLOTH_R - 0.06).toFixed(2)}, vR);
     col *= 0.9 + 0.1 * edge;
@@ -52,6 +110,27 @@ const clothFrag = /* glsl */ `
     gl_FragColor = vec4(col, uFade);
   }
 `;
+
+/** 무늬마다 색 셋 — 바탕 · 무늬 · 고무줄. 상점 견본(CSS)도 같은 값을 쓴다 */
+export interface ClothLook { pattern: number; base: string; ink: string; band: string }
+export const CLOTH_LOOKS: Record<ClothId, ClothLook> = {
+  linen: { pattern: 0, base: '#F3EDE2', ink: '#E6DCCB', band: '#C4784A' },
+  gingham: { pattern: 1, base: '#F6F0E6', ink: '#C0503E', band: '#8A6A48' },
+  stripe: { pattern: 2, base: '#F2EBDD', ink: '#3F5574', band: '#C4784A' },
+  indigo: { pattern: 3, base: '#2F4A78', ink: '#A9BBD6', band: '#E9E1D2' },
+  hemp: { pattern: 4, base: '#DCCBA6', ink: '#B29E75', band: '#6F5A3C' },
+  flower: { pattern: 5, base: '#F4EEE3', ink: '#D9776F', band: '#7A9A6A' },
+  bojagi: { pattern: 6, base: '#F1E6CF', ink: '#7FA898', band: '#B5533C' },
+};
+
+/**
+ * '#RRGGBB' → 0..1 그대로. THREE.Color를 안 쓰는 이유: 색 관리가 sRGB→선형으로 바꿔 놓는데,
+ * 이 셰이더는 gl_FragColor에 값을 그대로 써서(옛 린넨 상수와 같은 방식) 어둡게 나온다.
+ */
+function hexInto(v: THREE.Vector3, hex: string): void {
+  const n = parseInt(hex.slice(1), 16);
+  v.set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
 
 /** 천 가운데 부풂(월드 y) — 반죽 숨결 진폭에 비례(휴면처럼 숨이 작으면 거의 정지), 들숨은 빠르고 날숨은 느리게 */
 export function clothPuff(t: number, amp: number, period: number, phase: number): number {
@@ -71,7 +150,10 @@ export class Cloth {
     this.mat = new THREE.ShaderMaterial({
       vertexShader: clothVert,
       fragmentShader: clothFrag,
-      uniforms: { uFade: { value: 1 }, uPuff: { value: 0 } },
+      uniforms: {
+        uFade: { value: 1 }, uPuff: { value: 0 },
+        uPattern: { value: 0 }, uBase: { value: new THREE.Vector3() }, uInk: { value: new THREE.Vector3() }, uBand: { value: new THREE.Vector3() },
+      },
       transparent: true,
       side: THREE.DoubleSide,
       depthWrite: false,
@@ -84,6 +166,17 @@ export class Cloth {
     this.mesh.position.y = JAR_HEIGHT + 0.06;
     this.mesh.renderOrder = 4; // 유리 앞면(3)보다 위
     this.mesh.visible = false;
+    this.setLook('linen');
+  }
+
+  /** 무늬 바꾸기 — 셰이더 재컴파일 없이 uniform만 */
+  setLook(id: ClothId): void {
+    const look = CLOTH_LOOKS[id];
+    const u = this.mat.uniforms;
+    u.uPattern.value = look.pattern;
+    hexInto(u.uBase.value as THREE.Vector3, look.base);
+    hexInto(u.uInk.value as THREE.Vector3, look.ink);
+    hexInto(u.uBand.value as THREE.Vector3, look.band);
   }
 
   /** 덮기 — 콜드 스타트·오랜 부재 복귀 */

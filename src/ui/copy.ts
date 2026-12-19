@@ -424,6 +424,31 @@ export const copy = {
   // 무료 경제 (확장기획 §9 — Phase 7). 재화 이름은 "가루" 하나.
   // 누적만 말하고 남은 기한·연속 기록은 말하지 않는다 — 실패 개념이 없는 미션이라
   // 재촉 문구가 붙을 자리 자체가 없다 (GDD §10 톤).
+  // 천 덮개 (경제 싱크 · 2026-12-19) — 재료 탭 맨 아래
+  cloth: {
+    title: '천 덮개',
+    hint: '앱을 열 때마다 병에 덮여 있어요',
+    names: {
+      linen: '린넨', gingham: '깅엄 체크', stripe: '줄무늬', indigo: '쪽빛', hemp: '삼베', flower: '꽃수', bojagi: '조각보',
+    },
+    notes: {
+      linen: '처음부터 덮던 천이에요',
+      gingham: '빨간 체크가 들어간 천이에요',
+      stripe: '굵은 줄에 가는 줄을 둘 넣었어요',
+      indigo: '쪽물에 홀치기로 물들였어요',
+      hemp: '올이 굵고 성겨서 숨이 잘 통해요',
+      flower: '작은 꽃을 수놓았어요',
+      bojagi: '남은 천 조각을 이어 붙였어요',
+    },
+    price: (n: number) => `가루 ${n}개`,
+    wearing: '덮는 중',
+    owned: '가진 천',
+    buy: (n: number) => `가루 ${n}개로 가져오기`,
+    wear: '이 천으로 덮기',
+    notEnough: (more: number) => `가루 ${more}개 더 모으면 가져올 수 있어요`,
+    bought: (name: string) => `${name} 천을 덮었어요`,
+    worn: (name: string) => `${name} 천으로 덮었어요`,
+  },
   economy: {
     flourLabel: (n: number) => `가루 ${n}개`,
     earned: (n: number) => `가루 ${n}개가 생겼어요`,

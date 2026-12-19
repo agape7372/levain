@@ -108,6 +108,16 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
   scene.setSeed(store.getActiveStarter().sim.createdAt); // 반점 자리 = 개체 정체성
   // 소리 차폐 — 천이 덮였거나 냉장고 안이면 혼자 터지는 기포가 먹먹하게 들린다 (audio/mix.ts)
   setAudioPlaceSource(() => ({ fridge: store.getSnapshot().location === 'fridge', covered: scene.isClothCovering() }));
+  // 천 무늬 — 처음 한 번 입히고, 상점에서 사거나 바꿔 덮으면 새 천으로 덮는다: 홈에 돌아오면 그 천이 병 위에 있고 걷는 손맛이 첫 공개가 된다
+  let clothOn = store.getCloth().on;
+  scene.setClothLook(clothOn);
+  store.subscribe(() => {
+    const on = store.getCloth().on;
+    if (on === clothOn) return;
+    clothOn = on;
+    scene.setClothLook(on);
+    scene.coverCloth();
+  });
 
   // 햅틱 예산: 젓기 세션당 첫 팝 1회만 — '희소' 규칙 (VISUAL §5 개정)
   let stirHapticUsed = false;
@@ -275,6 +285,9 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
     buyIngredient: (id) => store.buyIngredient(id),
     exchangeIngredient: (id) => store.exchangeIngredient(id),
     claimStarterGift: (id) => store.claimStarterGift(id),
+    cloth: () => store.getCloth(),
+    buyCloth: (id) => store.buyCloth(id),
+    wearCloth: (id) => store.wearCloth(id),
 
     ads: {
       available: () => adsAvailable(),

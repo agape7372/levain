@@ -8,9 +8,9 @@
 //   3. 상수를 나중에 조정하면 잔액이 소급 재계산된다 — 발행 후 하향 조정은 잔액을
 //      깎을 수 있으니 상수는 올리는 방향으로만 만질 것.
 import { RECIPES, breadSkill } from '../sim';
-import type { CollectionEntry } from '../sim';
+import type { ClothId, CollectionEntry } from '../sim';
 import {
-  FLOUR_PER_INGREDIENT, MISSION_BAKE_STEP, MISSION_FEED_STEP,
+  CLOTH_PRICE, FLOUR_PER_INGREDIENT, MISSION_BAKE_STEP, MISSION_FEED_STEP,
   MISSION_REWARD_FLOUR, RECIPE_REWARD_FLOUR, SKILL_BEST_FLOUR, SKILL_GOOD_FLOUR, STAGE_REWARD_FLOUR,
 } from '../sim/constants';
 
@@ -69,7 +69,15 @@ export function earnedFlour(
 export const flourBalance = (
   eco: EconomyState,
   collection: Record<string, CollectionEntry>,
-): number => Math.max(0, earnedFlour(eco, collection) - eco.spent);
+  cloths: readonly ClothId[] = [],
+): number => Math.max(0, earnedFlour(eco, collection) - eco.spent - clothSpent(cloths));
+
+/**
+ * 천 덮개에 쓴 가루 — `spent`에 더하지 않고 가진 천 목록에서 파생한다(닫힌 함수 모델).
+ * 천 목록을 모르는 옛 번들로 롤백돼 목록이 사라지면 값도 함께 돌아온다 — 가루만 빠지고 천은 없는 상태가 생기지 않는다.
+ */
+export const clothSpent = (cloths: readonly ClothId[]): number =>
+  cloths.reduce((s, id) => s + CLOTH_PRICE[id], 0);
 
 export interface MissionView {
   /** 누적 횟수 */

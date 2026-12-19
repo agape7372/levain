@@ -1,5 +1,5 @@
 // 밸런스 상수 전부 이 파일 한 곳 — 수치 근거는 docs/GDD.md §3 (실제 르방 리듬)
-import type { FeedRatio, Flour, Location } from './types';
+import type { ClothId, FeedRatio, Flour, Location } from './types';
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
@@ -262,3 +262,12 @@ export const SKILL_BEST_FLOUR = 24;
 export const SPECIAL_BAKE_CHANCE = 0.2;
 /** 천장 — 「최고」인데 특별이 안 나온 굽기가 이만큼 이어지면 다음 「최고」는 반드시 특별(최대 6판에 한 번) */
 export const SPECIAL_BAKE_PITY = 5;
+
+// ── 천 덮개 무늬 (경제 싱크 · 2026-12-19) ──
+// 앱을 열 때마다 처음 보는 것이 천이다(콜드 스타트 · 오랜 부재 복귀에 덮인다) — 꾸밈이 매번 보이는 자리.
+// 값은 가루 단위(12)의 배수. 여섯 장 합 384 = 도감 절반 저장본(F4 · 가루 444)이 거의 다 쓰는 깊이.
+/** 상점 진열 순서 — 앞이 싸다 */
+export const CLOTH_IDS: readonly ClothId[] = ['linen', 'gingham', 'stripe', 'indigo', 'hemp', 'flower', 'bojagi'];
+export const CLOTH_PRICE: Record<ClothId, number> = {
+  linen: 0, gingham: 36, stripe: 48, indigo: 48, hemp: 60, flower: 72, bojagi: 120,
+};

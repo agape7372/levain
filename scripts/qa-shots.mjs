@@ -412,6 +412,34 @@ def('cloth-breath', { fx: ['F2', 'F3'] }, async (c) => {
   }
 });
 
+// 천 덮개 상점 — 재료 탭 맨 아래에서 여섯 장을 차례로 들여 덮고, 홈에서 병 위 무늬를 찍는다
+def('cloth-shop', { fx: ['F4'], mutates: true }, async (c) => {
+  await c.reset();
+  const toShop = async () => {
+    await c.clickSel('#tabs button:nth-child(2)');
+    await sleep(400);
+    await c.clickSel('.recipes-seg button:nth-child(3)');
+    await sleep(400);
+    await c.scrollScreen('bottom');
+  };
+  await toShop();
+  await c.snap('cloth-shop-grid');
+  const ids = ['gingham', 'stripe', 'indigo', 'hemp', 'flower', 'bojagi'];
+  for (const id of ids) {
+    await c.clickSel(`.cloth-chip[data-cloth="${id}"]`);
+    await sleep(350);
+    if (id === 'bojagi') await c.snap('cloth-buy-modal');
+    await c.clickText('개로 가져오기');
+    await sleep(300);
+    await c.clickSel('#tabs button:nth-child(1)');
+    await sleep(900);
+    await c.snap(`cloth-on-${id}`);
+    await toShop();
+  }
+  await c.snap('cloth-shop-owned');
+  await c.clickSel('#tabs button:nth-child(1)');
+});
+
 def('jar', { core: true }, async (c) => {
   await c.reset();
   if (!(await c.exists('.pantry-jar')) || (await c.hidden('.pantry-jar'))) { await c.snapNote('항아리 없음'); return; }

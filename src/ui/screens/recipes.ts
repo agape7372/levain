@@ -16,6 +16,7 @@
 import { copy } from '../copy';
 import { toast } from '../components/toast';
 import { openModal } from '../components/modal';
+import { clothShopGrid } from '../components/clothShop';
 import { openStarterGift } from '../components/ingredientPicker';
 import { openBreadSheet, openShelfCard, variantName } from '../components/breadSheet';
 import type { OpenShowcase, ShowcaseOpts } from '../components/breadSheet';
@@ -250,6 +251,8 @@ export function createRecipesScreen(
       grid.appendChild(chip);
     }
     content.appendChild(grid);
+    // 천 덮개 — 가루를 쓰는 두 번째 자리(재료 다음). 사거나 바꾸면 그리드 · 잔액을 다시 그린다
+    content.appendChild(clothShopGrid(api, () => paint(true)));
   }
 
   function renderEconBar(): void {

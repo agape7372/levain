@@ -1,5 +1,5 @@
 // UI ↔ store 결합 절단면 — 화면은 이 인터페이스만 안다. 배선은 app.ts (ARCHITECTURE §5).
-import type { Action, CollectionEntry, DoughQuality, FeedRatio, IngredientId, Location, SimEvent, Snapshot } from '../sim';
+import type { Action, ClothId, CollectionEntry, DoughQuality, FeedRatio, IngredientId, Location, SimEvent, Snapshot } from '../sim';
 
 /** 누적 미션 한 줄 — 리셋·기한 없음. remaining은 다음 보상까지 남은 횟수(1~step) */
 export interface MissionProgress {
@@ -98,6 +98,12 @@ export interface GameApi {
   exchangeIngredient(id: IngredientId): boolean;
   /** 첫 재료 선물 받기 — 이미 받았으면 false */
   claimStarterGift(id: IngredientId): boolean;
+  /** 천 덮개 — 산 무늬 · 덮는 무늬 */
+  cloth(): { owned: readonly ClothId[]; on: ClothId };
+  /** 천 무늬 사기(사면 바로 덮는다) — 이미 있음 · 잔액 부족이면 false */
+  buyCloth(id: ClothId): boolean;
+  /** 가진 무늬로 바꿔 덮기 */
+  wearCloth(id: ClothId): boolean;
 
   // ── 보상형 광고 (확장기획 §10) — 전부 사용자 선택형, 슬롯 1종(재료 배송)만 v1 구현 ──
   ads: {

@@ -1486,3 +1486,69 @@ body.is-fetching::after {
 }
 .art > .art-badge img,
 .art > .art-badge svg { width: 100%; height: 100%; object-fit: contain; }
+
+/* ── 천 덮개 상점 (경제 싱크 · 2026-12-19) ──
+   견본 = 위에서 본 병 입구: 둥근 천 + 고무줄 테. 색은 render/cloth.ts CLOTH_LOOKS와 같은 값
+   (--cb 바탕 · --ci 무늬 · --cr 고무줄). 무늬 크기는 --u 배수라 큰 견본(모달)도 같은 비례다. */
+.cloth-grid { margin-top: 18px; }
+.cloth-swatch {
+  --u: 1px;
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--cb);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.cloth-swatch::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * 5);
+  border-radius: 50%;
+  border: calc(var(--u) * 2.5) solid var(--cr);
+  opacity: 0.92;
+}
+.cloth-swatch.is-big { --u: 3.3px; width: 132px; height: 132px; }
+.cloth-swatch--linen {
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ci) 70%, transparent) 0 var(--u), transparent var(--u) calc(var(--u) * 3));
+}
+.cloth-swatch--gingham {
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--ci) 48%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in srgb, var(--ci) 48%, transparent) 50%, transparent 50%);
+  background-size: calc(var(--u) * 8) calc(var(--u) * 8);
+}
+.cloth-swatch--stripe {
+  background-image: repeating-linear-gradient(90deg,
+    var(--ci) 0 calc(var(--u) * 2.5), transparent calc(var(--u) * 2.5) calc(var(--u) * 6),
+    color-mix(in srgb, var(--ci) 70%, transparent) calc(var(--u) * 6) calc(var(--u) * 7), transparent calc(var(--u) * 7) calc(var(--u) * 11));
+}
+.cloth-swatch--indigo {
+  background-image: repeating-radial-gradient(circle,
+    transparent 0 calc(var(--u) * 3), color-mix(in srgb, var(--ci) 65%, transparent) calc(var(--u) * 3.5) calc(var(--u) * 4.5), transparent calc(var(--u) * 5) calc(var(--u) * 6));
+}
+.cloth-swatch--hemp {
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ci) 85%, transparent) 0 calc(var(--u) * 1.5), transparent calc(var(--u) * 1.5) calc(var(--u) * 3.5)),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ci) 85%, transparent) 0 calc(var(--u) * 1.5), transparent calc(var(--u) * 1.5) calc(var(--u) * 3.5));
+}
+.cloth-swatch--flower {
+  background-image: radial-gradient(circle, #EDC766 0 var(--u), var(--ci) calc(var(--u) * 1.5) calc(var(--u) * 3), transparent calc(var(--u) * 3.5));
+  background-size: calc(var(--u) * 10) calc(var(--u) * 10);
+}
+.cloth-swatch--bojagi {
+  background-image:
+    linear-gradient(90deg, var(--ci) 0 38%, #E8BDB8 38% 66%, var(--cb) 66%),
+    linear-gradient(90deg, #DEC27A 0 30%, #8091B8 30% 58%, var(--ci) 58%),
+    linear-gradient(90deg, #E8BDB8 0 45%, var(--cb) 45% 75%, #DEC27A 75%);
+  background-size: 100% 34%, 100% 33%, 100% 34%;
+  background-position: top, center, bottom;
+  background-repeat: no-repeat;
+}
+.cloth-chip .cloth-sub { font-size: 11px; line-height: 1.2; color: var(--ink-faint); }
+.cloth-chip.selected .cloth-sub { color: var(--accent); font-weight: 600; }
+.cloth-buy { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; text-align: center; }
+.cloth-buy .cloth-swatch { margin-bottom: 6px; }
+.cloth-buy-note { color: var(--ink); }
+.cloth-buy-hint { font-size: var(--fs-cap); color: var(--ink-faint); }

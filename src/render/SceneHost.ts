@@ -7,6 +7,7 @@ import { createJar, type Jar } from './jar';
 import { createGroundShadow } from './background';
 import { attachInput } from './input';
 import { Cloth } from './cloth';
+import type { ClothId } from '../sim';
 import { BreadShowcase } from './breadShowcase';
 import { createRoomEnvironment } from './breadMaterial';
 import { ParticlePool } from './particles';
@@ -108,6 +109,7 @@ export class SceneHost {
   /** 전환 슬라이드 진행 중 타이머 — 연타 시 정리하고 즉시 교체 (slideSwap) */
   private slideTimer: ReturnType<typeof setTimeout> | null = null;
   private cloth: Cloth | null = null;
+  private clothLook: ClothId = 'linen';
   private jar: Jar | null = null;
   private showcase: BreadShowcase | null = null;
   /** PBR 빵 환경맵 — 쇼케이스가 처음 요구할 때 만든다(breadMaterial.ts) */
@@ -180,6 +182,7 @@ export class SceneHost {
     this.scene.add(this.particles.mesh);
 
     this.cloth = new Cloth();
+    this.cloth.setLook(this.clothLook);
     this.scene.add(this.cloth.mesh);
 
     // 환경맵은 PBR 빵을 처음 띄울 때 한 번 만든다 — 렌더러 수명(dispose가 버린다)
@@ -346,6 +349,12 @@ export class SceneHost {
     this.cloth?.cover();
     // 쇼케이스 중엔 입력이 막혀 걷을 수 없다 — 상태(covering)만 두고 보이지 않게, exitShowcase가 homeGroup을 켜면 나타난다 (R-01)
     if (this.cloth && this.isShowcasing()) this.cloth.mesh.visible = false;
+  }
+
+  /** 천 무늬 — 씬이 아직 없으면 기억해 두었다가 만들 때 입힌다 */
+  setClothLook(id: ClothId): void {
+    this.clothLook = id;
+    this.cloth?.setLook(id);
   }
 
   /** 천이 덮인 동안 반죽 숨결을 천에 넘긴다 — 움직임 줄이기면 없음 */

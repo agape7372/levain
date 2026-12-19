@@ -243,3 +243,6 @@ export interface RecipeDef {
   /** 같은 밀가루로 밥을 준 상태면 sourFit 가산 (§7-2 — 호밀빵·통밀만) */
   flourAffinity?: Flour;
 }
+
+/** 천 덮개 무늬 (경제 싱크 — 가루로 사는 꾸밈. 2026-12-19) — 린넨은 처음부터 있다 */
+export type ClothId = 'linen' | 'gingham' | 'indigo' | 'stripe' | 'hemp' | 'flower' | 'bojagi';

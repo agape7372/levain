@@ -4,13 +4,13 @@
 // 파싱 순서: JSON.parse → migrate(raw) → validateAndClamp(현행 스키마) — 마이그레이션이
 // 검증보다 먼저다. 구버전 저장본이 신버전 가드에 걸려 null(새 게임)이 되는 사고 방지.
 import type {
-  AdGrant, BakeGrade, CollectionEntry, FeedRatio, Flour, Location, PantryLot, SimState,
+  AdGrant, BakeGrade, ClothId, CollectionEntry, FeedRatio, Flour, Location, PantryLot, SimState,
 } from '../sim';
 import { RATIOS, TEMP_MULT, capLots, lotsSum, trimOldest } from '../sim';
 // MASS_MAX·ACID_MAX는 sim/index.ts가 재수출하지 않는데 sim/**는 M2 범위 밖(수정 금지)이다.
 // 범위 수치를 여기에 하드코딩하지 않기 위해(CLAUDE.md 규칙 9) constants에서 직접 가져온다.
 import {
-  ACID_MAX, MASS_MAX, PANTRY_MAX, PANTRY_LEGACY_ACIDITY, PANTRY_LEGACY_ACTIVITY, SEED_G, STAGES,
+  ACID_MAX, CLOTH_IDS, MASS_MAX, PANTRY_MAX, PANTRY_LEGACY_ACIDITY, PANTRY_LEGACY_ACTIVITY, SEED_G, STAGES,
 } from '../sim/constants';
 import { INGREDIENTS } from '../sim/ingredients';
 import type { IngredientId } from '../sim/ingredients';
@@ -95,6 +95,34 @@ export interface SharedState {
    * 키 부재 = 1.4.x 저장본 → PANTRY_LEGACY_* 품질의 로트 하나로 물질화(lotsOf 주석).
    */
   pantryLots: PantryLot[];
+  /**
+   * 천 덮개 (경제 싱크 · 2026-12-19) — 산 무늬와 지금 덮는 무늬. 키 부재 = 린넨만(무버전 추가 키).
+   * 선택적인 이유: 기존 픽스처·옛 저장본이 모두 "린넨만"으로 읽히면 되고, 값은 파생이라(economy.clothSpent) 따로 셀 게 없다.
+   */
+  cloth?: ClothState;
+}
+
+export interface ClothState {
+  /** 산 무늬 — 린넨은 넣지 않는다(처음부터 있다). 순서 = 산 순서 */
+  owned: ClothId[];
+  /** 지금 덮는 무늬 — 린넨이거나 owned 안의 것 */
+  on: ClothId;
+}
+
+export const emptyCloth = (): ClothState => ({ owned: [], on: 'linen' });
+
+/** 모르는 id · 중복 · 린넨은 버린다. 덮는 무늬가 목록 밖이면 린넨으로 */
+export function clothOf(v: unknown): ClothState {
+  if (!isObject(v)) return emptyCloth();
+  const valid = new Set<string>(CLOTH_IDS);
+  const owned: ClothId[] = [];
+  if (Array.isArray(v.owned)) {
+    for (const id of v.owned) {
+      if (typeof id === 'string' && valid.has(id) && id !== 'linen' && !owned.includes(id as ClothId)) owned.push(id as ClothId);
+    }
+  }
+  const on = typeof v.on === 'string' && owned.includes(v.on as ClothId) ? (v.on as ClothId) : 'linen';
+  return { owned, on };
 }
 
 export const emptyLots = (): PantryLot[] => [];
@@ -278,6 +306,8 @@ function sharedOf(v: unknown): SharedState {
     ads: adsOf(v.ads),
     // 반죽 로트 원장 — pantry(미러) clamp 뒤에 (lotsOf 주석)
     pantryLots: lotsOf(v, pantry),
+    // 천 — 있을 때만 싣는다: 키 부재 = 린넨만이라 채워 넣으면 검증 고정점(읽기 → 쓰기 → 읽기 = 같음)이 깨진다
+    ...(v.cloth !== undefined ? { cloth: clothOf(v.cloth) } : {}),
   };
 }
 
