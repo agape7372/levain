@@ -44,6 +44,7 @@ function titleFor(slot: NotifySlot): string {
   if (slot.copyKey === 'stageUp') {
     return copy.notify.stageUp(copy.stage.names[slot.stage ?? 0] ?? '');
   }
+  if (slot.copyKey === 'feedTime') return copy.notify.feedTimeAt(slot.at);
   return copy.notify[slot.copyKey];
 }
 

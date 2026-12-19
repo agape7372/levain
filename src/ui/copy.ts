@@ -577,6 +577,11 @@ export const copy = {
   notify: {
     channel: '르방이 돌보기',
     feedTime: '밥 시간이에요',
+    /** 밥 알림은 날마다 한 줄씩 바뀐다(울리는 날 기준, 2026-12-19) — 같은 말이 매일 오면 재촉으로 읽힌다. 첫 줄 = feedTime */
+    feedTimeAt: (at: number) => {
+      const pool = ['밥 시간이에요', '르방이가 배고파졌어요', '병 속이 조용해졌어요. 밥 줄 때예요', '밀가루와 물을 줄 때예요'];
+      return pool[Math.floor(at / 86_400_000) % pool.length];
+    },
     fridgeWeek: '일주일이 지났어요. 밥 줄 때가 됐어요',
     dormant: '르방이 깊이 잠들었어요. 깨워 주세요',
     reviveSecond: '다시 밥 줄 시간이에요',

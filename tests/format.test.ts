@@ -152,6 +152,10 @@ describe('떼기 권유 게이트 · 시큼 머리 문구 (A3-07 · A3-08)', () 
   });
   it('알림은 단계와 무관하게 떼기를 권하지 않고, 첫 주 알림은 미래형이다', () => {
     expect(copy.notify.peak).not.toContain('떼어');
+    // 밥 알림은 날마다 바뀌고, 나흘이면 네 줄을 다 돈다
+    const lines = [0, 1, 2, 3].map((d) => copy.notify.feedTimeAt(d * 86_400_000 + 3_600_000));
+    expect(new Set(lines).size).toBe(4);
+    expect(copy.notify.feedTimeAt(0)).toBe(copy.notify.feedTime);
     expect(copy.notify.firstWeek).not.toContain('부풀었어요');
   });
   it('1:2:2 힌트는 시간을 단정하지 않는다 (배고픔 20h)', () => {
