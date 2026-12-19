@@ -37,6 +37,8 @@ mkdirSync(outDir, { recursive: true });
 
 const VIEWPORTS = {
   p360: { width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  // 가장 낮은 폰(360×640) — 기본 스윕 밖. 붐비는 화면(굽기 결과 이유 줄 · 다시 굽기)이 단추까지 들어오는지(Game-studio gotchas 12-18)
+  p360s: { width: 360, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   p390: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   p412: { width: 412, height: 915, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   t800: { width: 800, height: 1280, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
@@ -50,7 +52,7 @@ const VIEWPORTS = {
 };
 const DEFAULT_VP = ['p360', 'p390', 'p412', 't800', 'land'];
 /** 핵심 화면만 도는 뷰포트 — 확장 화면은 p360·p390·t800에서만 */
-const FULL_VP = new Set(['p360', 'p390', 't800', 't1200', 't1600', 't800d2', 't1600d2']);
+const FULL_VP = new Set(['p360', 'p360s', 'p390', 't800', 't1200', 't1600', 't800d2', 't1600d2']);
 
 const FIXTURE_IDS = ['F0', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9'];
 const meta = existsSync(path.join(fixDir, '_meta.json'))
