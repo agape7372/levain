@@ -355,6 +355,8 @@ export const copy = {
 
   recipes: {
     lockedHint: (stageName: string) => `${stageName} 단계가 되면 열려요`,
+    /** 잠긴 카드를 눌렀을 때 — 카드가 이미 「…되면 열려요」라 토스트는 거기까지 남은 것을 말한다(observe.nextStage + 이것) */
+    lockedLeft: (left: string) => `${left} 남았어요`,
     discardCooldown: '다음 밥을 준 뒤에 또 만들 수 있어요',
     discardDone: '따끈하게 구웠어요',
     madeCount: (n: number) => `${n}번 만들었어요`,

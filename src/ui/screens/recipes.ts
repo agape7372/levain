@@ -176,7 +176,12 @@ export function createRecipesScreen(
       });
       card.addEventListener('click', () => {
         if (locked) {
-          toast(lockedText);
+          // 바로 다음 단계면 거기까지 남은 밥 · 날(관찰 카드와 같은 계산). 집 최고 단계가 활성 르방이 아니거나
+          // 두 단계 넘게 남았으면 카드 문구 그대로
+          const snap = api.getSnapshot();
+          const next = recipe.stage === house + 1 && snap.stage === house ? snap.nextStage : null;
+          const left = next && copy.observe.nextStage(copy.stage.names[recipe.stage], next.feeds, next.days);
+          toast(!next || !left ? lockedText : next.feeds > 0 || next.days > 0 ? copy.recipes.lockedLeft(left) : left);
           return;
         }
         openBreadSheet(api, recipe, { openShowcase: deps.openShowcase });
