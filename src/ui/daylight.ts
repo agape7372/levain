@@ -3,6 +3,8 @@
 // 3D 조명(HOME_LIGHT)은 손대지 않는다(SceneHost 주석) — 무대 배경(#stage)에 빛 웅덩이 하나만 얹는다.
 // 밝은 색을 더하기만 하므로 배경이 어두워지지 않는다 → 글자 대비(--ink-faint AA)는 그대로거나 오른다.
 
+import type { Location } from '../sim';
+
 export interface Daylight { x: number; y: number; rgb: [number, number, number]; a: number }
 
 // [시각, x%, y%, rgb, 세기] — 사이는 선형 보간, 24시 = 0시
@@ -19,8 +21,19 @@ const KEYS: [number, number, number, [number, number, number], number][] = [
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-/** h = 그날 시각(0~24, 소수) */
-export function daylight(h: number): Daylight {
+/**
+ * h = 그날 시각(0~24, 소수). place = 병을 둔 자리(시스템 간 상호작용) —
+ * 창가는 낮에 햇살이 1.5배 · 밤엔 0.6배(창밖이 어둡다), 냉장고 안엔 해가 들지 않는다.
+ */
+export function daylight(h: number, place: Location = 'room'): Daylight {
+  const base = sunAt(h);
+  if (place === 'fridge') return { ...base, a: 0 };
+  if (place !== 'window') return base;
+  const hh = ((h % 24) + 24) % 24;
+  return { ...base, a: Math.min(0.6, base.a * (hh >= 6 && hh < 20 ? 1.5 : 0.6)) };
+}
+
+function sunAt(h: number): Daylight {
   const hh = ((h % 24) + 24) % 24;
   let i = 0;
   while (i < KEYS.length - 2 && KEYS[i + 1][0] <= hh) i++;
@@ -35,11 +48,11 @@ export function daylight(h: number): Daylight {
   };
 }
 
-/** 무대에 빛을 입히고 5분마다 · 앱으로 돌아올 때마다 갱신 */
-export function startDaylight(stage: HTMLElement, now: () => number): void {
+/** 무대에 빛을 입히고 5분마다 · 앱으로 돌아올 때마다 갱신. 돌려준 함수 = 지금 다시 칠하기(자리를 옮겼을 때) */
+export function startDaylight(stage: HTMLElement, now: () => number, place: () => Location): () => void {
   const paint = (): void => {
     const d = new Date(now());
-    const l = daylight(d.getHours() + d.getMinutes() / 60);
+    const l = daylight(d.getHours() + d.getMinutes() / 60, place());
     stage.style.setProperty('--sun-x', `${l.x.toFixed(1)}%`);
     stage.style.setProperty('--sun-y', `${l.y.toFixed(1)}%`);
     stage.style.setProperty('--sun-rgb', l.rgb.join(' '));
@@ -50,4 +63,5 @@ export function startDaylight(stage: HTMLElement, now: () => number): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') paint();
   });
+  return paint;
 }

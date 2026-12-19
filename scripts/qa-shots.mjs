@@ -456,6 +456,27 @@ def('daylight', { fx: ['F3'], mutates: true }, async (c) => {
   }
 });
 
+// 창빛 × 자리 — 한낮에 실온 · 창가 · 냉장고
+def('daylight-place', { fx: ['F3'], mutates: true }, async (c) => {
+  await c.reset();
+  await c.page.evaluate(() => {
+    const d = new Date(window.__qaNow);
+    d.setDate(d.getDate() + 1);
+    d.setHours(12, 0, 0, 0);
+    window.__qaNow = d.getTime();
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await sleep(400);
+  await c.reset();
+  await c.snap('place-room-noon');
+  for (const [label, name] of [['창가', 'window'], ['냉장고', 'fridge']]) {
+    await c.clickText(label);
+    await sleep(600);
+    if (await c.modalOpen()) { await c.snap(`place-${name}-modal`); await c.reset(); }
+    await c.snap(`place-${name}-noon`);
+  }
+});
+
 def('jar', { core: true }, async (c) => {
   await c.reset();
   if (!(await c.exists('.pantry-jar')) || (await c.hidden('.pantry-jar'))) { await c.snapNote('항아리 없음'); return; }

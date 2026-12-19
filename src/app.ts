@@ -81,7 +81,6 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
   const uiRoot = document.getElementById('ui-root') as HTMLElement;
 
   const clock = deps.clock ?? systemClock;
-  startDaylight(stage, () => clock.now()); // 시간대 창빛 — 배경 무대만(ui/daylight.ts)
   const storage = deps.storage ?? createStorage();
   const notifier = createNotifier();
   // 저장 실패 토스트 — 주기 tick(60초) 저장도 이 경로를 타므로 30분에 1회만 말한다.
@@ -110,6 +109,14 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
   scene.setSeed(store.getActiveStarter().sim.createdAt); // 반점 자리 = 개체 정체성
   // 소리 차폐 — 천이 덮였거나 냉장고 안이면 혼자 터지는 기포가 먹먹하게 들린다 (audio/mix.ts)
   setAudioPlaceSource(() => ({ fridge: store.getSnapshot().location === 'fridge', covered: scene.isClothCovering() }));
+  // 시간대 창빛 — 배경 무대만(ui/daylight.ts). 자리를 옮기면 바로 다시 칠한다(창가 = 햇살 · 냉장고 = 해 없음)
+  let lightPlace = store.getSnapshot().location;
+  const repaintLight = startDaylight(stage, () => clock.now(), () => store.getSnapshot().location);
+  store.subscribe((snap) => {
+    if (snap.location === lightPlace) return;
+    lightPlace = snap.location;
+    repaintLight();
+  });
   // 천 무늬 — 처음 한 번 입히고, 상점에서 사거나 바꿔 덮으면 새 천으로 덮는다: 홈에 돌아오면 그 천이 병 위에 있고 걷는 손맛이 첫 공개가 된다
   let clothOn = store.getCloth().on;
   scene.setClothLook(clothOn);

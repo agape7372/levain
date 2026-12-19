@@ -19,3 +19,11 @@ describe('daylight', () => {
     expect(daylight(2).a).toBeLessThan(daylight(12).a);
   });
 });
+
+describe('daylight × 자리', () => {
+  it('냉장고 안엔 해가 없고, 창가는 낮엔 더 밝고 밤엔 더 어둡다', () => {
+    expect(daylight(12, 'fridge').a).toBe(0);
+    expect(daylight(12, 'window').a).toBeGreaterThan(daylight(12, 'room').a);
+    expect(daylight(1, 'window').a).toBeLessThan(daylight(1, 'room').a);
+  });
+});
