@@ -1123,10 +1123,14 @@ function makeCtx(page, fixture, vpName, consoleBuf) {
       for (let i = 0; i < 8; i++) {
         const st = await page.evaluate(() => ({
           modal: !!document.querySelector('.modal-backdrop.open'),
+          // 열리는 중(open은 다음 rAF) · 닫히는 중(240ms) 백드롭 — 부하로 rAF가 늦으면 「창 없음」으로 지나간 뒤
+          // 늦게 열린 창이 다음 클릭(톱니)을 받아 닫혀 버렸다(F4 settings-extra 전체 스윕에서만 실패, 2026-12-19)
+          pending: !!document.querySelector('.modal-backdrop:not(.open)'),
           show: !!document.querySelector('.showcase-bottom'),
           cel: !!document.querySelector('.celebrate-layer.show'),
         }));
         if (st.modal) { await page.mouse.click(2, 2); await sleep(330); continue; }
+        if (st.pending) { await sleep(250); continue; }
         if (st.cel) { await page.mouse.click(2, 2); await sleep(400); continue; }
         if (st.show) { await ctx.clickSel('.showcase-bottom .btn-primary'); await sleep(500); continue; }
         break;
@@ -1200,8 +1204,11 @@ async function runCombo(fixture, vpName) {
     try {
       await s.run(ctx);
     } catch (e) {
+      // 실패 순간 화면 — 원인(덮인 창 · 남은 토스트)을 사진으로 남긴다. 실패 칸의 file로 건다
+      let failFile = null;
+      try { failFile = `${fixture}-${vpName}-${s.id}-FAIL.png`; await page.screenshot({ path: path.join(outDir, failFile), type: 'png' }); } catch { failFile = null; }
       shots.push({
-        file: null, fixture, viewport: vpName, screen: s.id, status: 'fail', textzoom: TEXTZOOM, reduced: REDUCED, error: String(e).slice(0, 300), // 배율·모션 칸: 없으면 다시 돌려도 옛 실패가 안 지워졌다
+        file: failFile, fixture, viewport: vpName, screen: s.id, status: 'fail', textzoom: TEXTZOOM, reduced: REDUCED, error: String(e).slice(0, 300), // 배율·모션 칸: 없으면 다시 돌려도 옛 실패가 안 지워졌다
         console: consoleBuf.splice(0, consoleBuf.length),
       });
       // 실패한 화면은 건너뛰고 복구 시도
