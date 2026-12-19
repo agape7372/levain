@@ -1323,8 +1323,8 @@ body:has(.showcase-headline.is-best) #stage {
 /* ── 관찰 카드·설정 행 ────────────────────────────────── */
 .observe-rows { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
 .observe-rows .row { display: flex; justify-content: space-between; gap: 12px; }
-.observe-rows .k { color: var(--ink-faint); flex-shrink: 0; }
-.observe-rows .v { color: var(--ink); text-align: right; }
+.observe-rows .k { color: var(--ink-faint); flex-shrink: 0; min-width: 4.6em; } /* 라벨 열 — 짧은 라벨(표면 · 양) 옆에서 긴 값이 꺾여도 라벨에 붙지 않는다(검수 2026-12-19) */
+.observe-rows .v { color: var(--ink); text-align: right; text-wrap: balance; } /* 꺾일 땐 두 줄을 고르게 — 「곰팡이가 / 펴요」처럼 한 낱말만 내려가지 않게 */
 /* 들여다본 한 줄 — 정보 행 아래 한 줄, 행보다 한 단 낮게(정보가 아니라 감각) */
 .observe-note { margin: 4px 0 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink-faint) 22%, transparent); color: var(--ink-soft); font-size: var(--fs-cap); text-align: center; line-height: 1.5; }
 /* 복귀 브리핑 — 같은 행 문법이지만 k/v가 아니라 목록이다. 점 바로 옆에서 문장이 시작해야 읽힌다(T5-11) */
