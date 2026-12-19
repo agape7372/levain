@@ -23,11 +23,19 @@ export function noteKind(
   return now < s.peakEndAt ? 'peak' : 'falling';
 }
 
-/** n번째(0부터) 열기의 한 줄 — 하루마다 시작 줄이 바뀌고, 다 보면 끝 줄 */
+/** 이 날이 드문 장면의 날인가 — 날짜 해시로 대략 일곱에 하나(되풀이해 열어도 바뀌지 않는다) */
+export function rareDay(day: number): boolean {
+  return (Math.imul(day, 2654435761) >>> 0) % 7 === 0;
+}
+
+/** n번째(0부터) 열기의 한 줄 — 하루마다 시작 줄이 바뀌고, 다 보면 끝 줄. 활발한 드문 날의 첫 열기는 드문 장면 */
 export function noteLine(kind: NonNullable<ReturnType<typeof noteKind>>, n: number, now: number): string {
   const pool = copy.observe.notes[kind];
-  if (n >= pool.length) return copy.observe.notesEnd;
   const day = Math.floor(now / 86_400_000);
+  if (n === 0 && (kind === 'rising' || kind === 'peak') && rareDay(day)) {
+    return copy.observe.notesRare[day % copy.observe.notesRare.length];
+  }
+  if (n >= pool.length) return copy.observe.notesEnd;
   return pool[(day + n) % pool.length];
 }
 

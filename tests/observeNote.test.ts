@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { noteKind, noteLine } from '../src/ui/components/observeCard';
+import { noteKind, noteLine, rareDay } from '../src/ui/components/observeCard';
 import { copy } from '../src/ui/copy';
+
+const DAY = 86_400_000;
+const plainDay = [...Array(30).keys()].find((d) => !rareDay(d))!;
+const rare = [...Array(30).keys()].find((d) => rareDay(d))!;
 
 describe('관찰 카드 들여다본 한 줄', () => {
   const s = { phase: 'active' as const, peakAt: 100, peakEndAt: 200, moldStage: 'none' as const, kahm: false };
@@ -15,8 +19,16 @@ describe('관찰 카드 들여다본 한 줄', () => {
   });
   it('다시 열면 다음 줄, 다 보면 끝 줄', () => {
     const pool = copy.observe.notes.peak;
-    const seen = pool.map((_, n) => noteLine('peak', n, 0));
+    const seen = pool.map((_, n) => noteLine('peak', n, plainDay * DAY));
     expect(new Set(seen).size).toBe(pool.length);
-    expect(noteLine('peak', pool.length, 0)).toBe(copy.observe.notesEnd);
+    expect(noteLine('peak', pool.length, plainDay * DAY)).toBe(copy.observe.notesEnd);
+  });
+  it('드문 장면: 대략 일곱에 하루, 그날 첫 열기 · 활발할 때만', () => {
+    const n = [...Array(700).keys()].filter(rareDay).length;
+    expect(n).toBeGreaterThan(60);
+    expect(n).toBeLessThan(140);
+    expect(copy.observe.notesRare).toContain(noteLine('peak', 0, rare * DAY));
+    expect(copy.observe.notesRare).not.toContain(noteLine('peak', 1, rare * DAY));
+    expect(copy.observe.notesRare).not.toContain(noteLine('sleepy', 0, rare * DAY));
   });
 });
