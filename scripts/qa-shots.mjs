@@ -1023,6 +1023,16 @@ function makeCtx(page, fixture, vpName, consoleBuf) {
       await ctx.clickHandle(el, `${s}[${n}]`);
     },
     async clickText(text, opts = {}) {
+      // 모달이 늦게 열리면(전체 실행 부하) 한 번에 못 찾는다 — 1초까지 다시 찾는다(2026-12-19 F4 settings-extra 흔들림)
+      for (let i = 0; i < 5; i++) {
+        if (await page.evaluate((t, o) => {
+          const bd = [...document.querySelectorAll('.modal-backdrop.open')];
+          const scope = bd.length ? bd[bd.length - 1] : document;
+          return [...scope.querySelectorAll(o.sel || 'button, [role=button], a, .row, .hint')]
+            .some((e) => (e.innerText || '').includes(t));
+        }, text, opts)) break;
+        await sleep(200);
+      }
       const h = await page.evaluateHandle((t, o) => {
         const bd = [...document.querySelectorAll('.modal-backdrop.open')];
         const scope = bd.length ? bd[bd.length - 1] : document;
