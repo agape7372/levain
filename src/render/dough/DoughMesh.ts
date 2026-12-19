@@ -762,6 +762,10 @@ export class DoughMesh {
   murk = 0;
   /** 개체별 호흡 위상 — 두 르방이 같은 박자로 숨쉬지 않게 한다 (setSeed) */
   private seedPhase = 0;
+  /** 숨결 위상(라디안) — 천 덮개가 같은 박자로 부푼다(cloth.ts) */
+  get breathPhase(): number {
+    return this.seedPhase;
+  }
 
   // ── 들기 상태 — 기둥 상태기는 rig(순수 TS), 꼬집기 모양은 반죽 버텍스(GRAB_FIELD pinchPos), 깔때기 높이 · 흔들림 스프링은 여기 ──
   /** Motion Lab 전용 오버라이드 — 프로덕션 경로는 비워 둔다 */

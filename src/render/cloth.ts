@@ -8,12 +8,18 @@ const CLOTH_R = JAR_RADIUS + 0.25;
 const OPEN_DUR = 0.6; // cubic-bezier(0.22,1,0.36,1) — 이징 3종의 '등장' 곡선 역재생 감각
 
 const clothVert = /* glsl */ `
+  uniform float uPuff;
   varying vec2 vUv;
   varying float vR;
+  varying float vPuff;
   void main() {
     vUv = uv;
+    vPuff = uPuff; // 프래그먼트엔 varying으로 — 같은 uniform을 두 셰이더가 쓰면 정밀도(highp · mediump)가 갈려 링크가 깨진다
     vR = length(position.xz);
     vec3 p = position;
+    // 숨 — 병 입구 안쪽이 반죽 숨결 박자로 둥글게 부풀었다 가라앉는다(살아 있다 · 걷어 보라는 말 없는 손짓)
+    float inR = clamp(vR / ${JAR_RADIUS.toFixed(2)}, 0.0, 1.0);
+    p.y += uPuff * (1.0 - inR * inR);
     // 립 밖 처짐 — 반경이 병을 넘어서면 아래로 늘어진다
     float over = max(0.0, vR - ${JAR_RADIUS.toFixed(2)});
     p.y -= over * over * 1.6;
@@ -28,6 +34,7 @@ const clothFrag = /* glsl */ `
   uniform float uFade;
   varying vec2 vUv;
   varying float vR;
+  varying float vPuff;
   void main() {
     // 린넨 결 — 초고주파 저진폭 직물 노이즈 (텍스처 fetch 0)
     float weave = sin(vUv.x * 210.0) * sin(vUv.y * 214.0);
@@ -38,9 +45,19 @@ const clothFrag = /* glsl */ `
     // 가장자리 살짝 어둡게 — 천의 두께 암시
     float edge = smoothstep(${CLOTH_R.toFixed(2)}, ${(CLOTH_R - 0.06).toFixed(2)}, vR);
     col *= 0.9 + 0.1 * edge;
+    // 숨 음영 — 천은 조명을 받지 않으니 부풂을 빛으로 말한다: 꼭대기 밝게, 고무줄 안쪽 둘레 살짝 그늘
+    float r2 = clamp(vR / ${JAR_RADIUS.toFixed(2)}, 0.0, 1.0);
+    r2 *= r2;
+    col *= 1.0 + vPuff * (3.2 * (1.0 - r2) - 2.4 * smoothstep(0.55, 0.95, r2) * (1.0 - band));
     gl_FragColor = vec4(col, uFade);
   }
 `;
+
+/** 천 가운데 부풂(월드 y) — 반죽 숨결 진폭에 비례(휴면처럼 숨이 작으면 거의 정지), 들숨은 빠르고 날숨은 느리게 */
+export function clothPuff(t: number, amp: number, period: number, phase: number): number {
+  const s = 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / period + phase);
+  return Math.min(0.05, 0.9 * amp) * s * s;
+}
 
 export class Cloth {
   readonly mesh: THREE.Mesh;
@@ -54,7 +71,7 @@ export class Cloth {
     this.mat = new THREE.ShaderMaterial({
       vertexShader: clothVert,
       fragmentShader: clothFrag,
-      uniforms: { uFade: { value: 1 } },
+      uniforms: { uFade: { value: 1 }, uPuff: { value: 0 } },
       transparent: true,
       side: THREE.DoubleSide,
       depthWrite: false,
@@ -98,8 +115,9 @@ export class Cloth {
     cb?.();
   }
 
-  /** 프레임 구동 — SceneHost loop에서 호출 */
-  tick(t: number): void {
+  /** 프레임 구동 — SceneHost loop에서 호출. breath = 반죽 숨결(진폭 · 주기 · 위상), 움직임 줄이기면 진폭 0 */
+  tick(t: number, breath?: { amp: number; period: number; phase: number }): void {
+    this.mat.uniforms.uPuff.value = this.covering && breath ? clothPuff(t, breath.amp, breath.period, breath.phase) : 0;
     if (this.openT0 === -1) {
       // 자기 치유 — 걷힘 완료 후엔 어떤 경로로도 유령 메시가 남지 않게
       if (!this.covering && this.mesh.visible) this.mesh.visible = false;

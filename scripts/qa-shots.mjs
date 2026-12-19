@@ -403,6 +403,15 @@ def('home', { core: true }, async (c) => {
   await c.snap('home-uncovered');
 });
 
+// 천 숨(시각적 위니) — 덮인 천 가운데가 반죽 숨결 박자로 부푼다. 반 박자 간격 두 장(가장 낮음 · 높음이 갈리게)
+def('cloth-breath', { fx: ['F2', 'F3'] }, async (c) => {
+  // reset()은 열린 창을 닫으려 화면 구석을 누른다 — 창이 없으면 그 누름이 천을 걷는다. 이 장면은 누르지 않는다
+  for (let i = 0; i < 4; i++) {
+    await sleep(900);
+    await c.snap(`cloth-breath-${i}`);
+  }
+});
+
 def('jar', { core: true }, async (c) => {
   await c.reset();
   if (!(await c.exists('.pantry-jar')) || (await c.hidden('.pantry-jar'))) { await c.snapNote('항아리 없음'); return; }

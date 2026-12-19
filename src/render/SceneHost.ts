@@ -348,6 +348,13 @@ export class SceneHost {
     if (this.cloth && this.isShowcasing()) this.cloth.mesh.visible = false;
   }
 
+  /** 천이 덮인 동안 반죽 숨결을 천에 넘긴다 — 움직임 줄이기면 없음 */
+  private clothBreath(): { amp: number; period: number; phase: number } | undefined {
+    if (!this.cloth?.covering || !this.current) return undefined;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    return { amp: this.current.breatheAmp, period: this.current.breathePeriod, phase: this.dough?.breathPhase ?? 0 };
+  }
+
   isClothCovering(): boolean {
     return this.cloth?.covering ?? false;
   }
@@ -600,7 +607,7 @@ export class SceneHost {
       const ts = t - this.shaderT0;
       this.dough?.tick(t, ts);
       this.driveSequences(t);
-      this.cloth?.tick(t);
+      this.cloth?.tick(t, this.clothBreath());
       this.showcase?.tick(dt);
       this.particles?.update(dt);
       // 쇼케이스 중엔 반죽이 숨어 있다 — 안 보이는 기포 소리를 내지 않는다 (T4-4)
