@@ -618,6 +618,8 @@ export const copy = {
     monthDay: (month: number, day: number) => `${month}월 ${day}일`,
     /** 시계 시각 — 「내일 새벽 3시쯤」 「오늘 저녁 7시 반쯤」. 밥 비율 고르기의 결과 예고(clockText) */
     dayWords: ['오늘', '내일', '모레'],
+    /** 하루 때 — format.dayPart 경계(0~4 · 5~10 · 11~16 · 17~20 · 21~23) 순서 */
+    dayParts: ['새벽', '아침', '낮', '저녁', '밤'],
     clock: (day: string, part: string, h: number, half: boolean) => `${day} ${part} ${h}시${half ? ' 반' : ''}쯤`,
   },
 } as const;

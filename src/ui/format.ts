@@ -144,11 +144,12 @@ export function peakUntilText(atMs: number, nowMs: number): string {
 
 /** 하루 때 — 0~4 새벽 · 5~10 아침 · 11~16 낮 · 17~20 저녁 · 21~23 밤 */
 function dayPart(h: number): string {
-  if (h < 5) return '새벽';
-  if (h < 11) return '아침';
-  if (h < 17) return '낮';
-  if (h < 21) return '저녁';
-  return '밤';
+  const [dawn, morning, day, evening, night] = copy.time.dayParts;
+  if (h < 5) return dawn;
+  if (h < 11) return morning;
+  if (h < 17) return day;
+  if (h < 21) return evening;
+  return night;
 }
 
 /**
