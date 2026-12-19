@@ -7,6 +7,7 @@ import { openMoldModal } from '../components/moldModal';
 import { openObserveCard } from '../components/observeCard';
 import { openSettings } from '../components/settingsModal';
 import { toast } from '../components/toast';
+import { beckonJar } from '../beckon';
 import { feedOneTap } from '../feedFlow';
 import type { GameApi } from '../gameApi';
 import type { FeedRatio, Flour, Location, SimEvent, Snapshot } from '../../sim';
@@ -428,6 +429,8 @@ export function createHomeScreen(
     // ★disabled를 쓰지 않는다: 그러면 클릭 이벤트가 안 떠서 "왜 안 되는지"를 말할 기회가 없다.
     pantryJar.classList.toggle('is-locked', !snap.canSplit || !splittable);
     pantryJar.setAttribute('aria-disabled', String(!snap.canSplit || !splittable));
+    // 처음 한 번 — 글 없이 눈길만(beckon.ts). 조건이 거짓이 되면(떼어 둠·잠김) 바로 뗀다.
+    pantryJar.classList.toggle('beckon', showJar && beckonJar(snap, pantry, api.collection()));
     // 수위 = 병 용량(MASS_MAX) 대비. 1:1:1 한 판(120g) = 25% → 네 사이클이면 가득.
     // 하한 10%는 굽기 잔돈 구간에서 "조금 남았다"와 "다 썼다"를 가른다.
     const fill = pantry === 0 ? 0 : Math.min(100, Math.max(10, (pantry / MASS_MAX) * 100));

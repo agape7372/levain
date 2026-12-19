@@ -104,6 +104,16 @@ html {
   cursor: pointer;
 }
 #tabs button.active { color: var(--ink); font-weight: 600; }
+/* 첫 굽기 점 — 움직이지 않는다. 통이 차고 아직 빵을 안 구웠을 때만(ui/beckon.ts) */
+#tabs .tab-label { position: relative; }
+#tabs .tab-label.has-dot::after {
+  content: '';
+  position: absolute;
+  top: -4px; right: -10px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 #tabs button.active::after {
   content: '';
   position: absolute;
@@ -331,6 +341,19 @@ html {
    ★:disabled가 아니라 .is-locked인 이유: disabled면 클릭 이벤트가 아예 안 떠서
    "왜 안 되는지"를 말할 기회가 없다(2026-08-25~26 실제 결함). 병은 항상 눌린다. */
 .pantry-jar.is-locked .jar-lid { transform: none; opacity: 0.42; }
+/* 첫 떼어 두기 손짓 — 글·화살표 없이 숨 쉬듯 살짝 뜬다(ui/beckon.ts). 모션 감소면 옅은 테두리 빛만 */
+.pantry-jar.beckon { animation: jar-beckon 2.8s ease-in-out infinite; }
+@keyframes jar-beckon {
+  0%, 100% { transform: none; filter: drop-shadow(0 0 0 transparent); }
+  50% {
+    transform: translateY(-2px) scale(1.03);
+    filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--accent) 32%, transparent));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pantry-jar.beckon { animation: none; }
+  .pantry-jar.beckon .jar-body { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 38%, transparent); }
+}
 .jar-body {
   --fill: 0%;
   position: relative;

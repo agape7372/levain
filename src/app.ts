@@ -25,6 +25,7 @@ import {
 import type { Clock } from './platform/clock';
 import type { StorageAdapter } from './platform/storage';
 import type { GameStore } from './store/gameStore';
+import { recipesDot } from './ui/beckon';
 import { copy } from './ui/copy';
 import { cheersOf, createStageQueue } from './ui/stageQueue';
 import type { Cheer } from './ui/stageQueue';
@@ -481,9 +482,20 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
   const tabLevain = document.createElement('button');
   tabLevain.textContent = copy.tabs.levain;
   const tabRecipes = document.createElement('button');
-  tabRecipes.textContent = copy.tabs.recipes;
+  // 글자만 감싸 점을 글자 오른쪽 위에 붙인다(탭 단추는 폭이 반이라 단추 기준으론 어긋난다)
+  const tabRecipesLabel = document.createElement('span');
+  tabRecipesLabel.className = 'tab-label';
+  tabRecipesLabel.textContent = copy.tabs.recipes;
+  tabRecipes.appendChild(tabRecipesLabel);
   tabs.append(tabLevain, tabRecipes);
   document.body.appendChild(tabs);
+  // 첫 굽기 점 — 통이 첫 빵 값을 채웠고 아직 빵을 구운 적 없을 때만(ui/beckon.ts)
+  const paintRecipesDot = (): void => {
+    tabRecipesLabel.classList.toggle(
+      'has-dot', recipesDot(store.getHouseStage(), api.pantry(), store.getCollection()));
+  };
+  paintRecipesDot();
+  store.subscribe(paintRecipesDot);
 
   const showTab = (which: 'levain' | 'recipes'): void => {
     currentTab = which;
