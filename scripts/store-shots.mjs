@@ -25,7 +25,10 @@ const SIZES = [
 // 세이브 픽스처 — 없으면 온보딩 1단계(불투명 배경)를 찍게 된다
 const fixDir = path.join(root, 'scripts', 'qa', 'fixtures');
 const { qaNow } = JSON.parse(readFileSync(path.join(fixDir, '_meta.json'), 'utf8'));
-const save = readFileSync(path.join(fixDir, 'F4.json'), 'utf8');
+// 통 반죽은 한창때로 — 셋째 장면(굽기 결과)이 「최고」 + 후광으로 나오게(Game-studio screenshot-invitation 「이 게임의 10초」)
+const saveObj = JSON.parse(readFileSync(path.join(fixDir, 'F4.json'), 'utf8'));
+for (const lot of saveObj.shared?.pantryLots ?? []) lot.act = 1;
+const save = JSON.stringify(saveObj);
 const seedScript = `(() => {
   const FIXED = ${qaNow};
   const RealDate = Date;
@@ -84,7 +87,27 @@ try {
       await new Promise((r) => setTimeout(r, 3000));
       await page.screenshot({ path: path.join(outDir, `${size.name}-recipes.png`), type: 'png' });
     }
-    console.log(`${size.name} ${size.width}x${size.height}@${size.dsf} 레시피이동=${moved}`);
+    // 셋째 장면 — 플랫브레드를 구워 결과(이름 · 등급 · 후광)가 다 떠오른 순간
+    let grade = '';
+    if (moved) {
+      const opened = await page.evaluate(() => {
+        const card = document.querySelectorAll('.recipe-card')[3];
+        if (card) { card.click(); return true; }
+        return false;
+      });
+      await new Promise((r) => setTimeout(r, 600));
+      const baked = opened && await page.evaluate(() => {
+        const b = document.querySelector('.modal-footer .btn-primary');
+        if (b) { b.click(); return true; }
+        return false;
+      });
+      if (baked) {
+        await new Promise((r) => setTimeout(r, 5200));
+        grade = await page.evaluate(() => document.querySelector('.showcase-headline')?.textContent ?? '');
+        await page.screenshot({ path: path.join(outDir, `${size.name}-bake.png`), type: 'png' });
+      }
+    }
+    console.log(`${size.name} ${size.width}x${size.height}@${size.dsf} 레시피이동=${moved} 굽기=${grade || '없음'}`);
     await page.close();
   }
 } finally {
