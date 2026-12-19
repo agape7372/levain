@@ -16,7 +16,7 @@
 
 ## C. 알림 (실기기)
 
-자동: `npm run gate` (notifyPlan · notifySerial — 슬롯 id·조용시간·하루 상한·냉장 원샷). 아래만 실기기.
+자동: `npm run gate` (notifyPlan · notifySerial — 슬롯 id·조용시간·하루 상한·냉장 원샷). 밥 알림 제목은 울리는 날마다 네 줄을 돈다(`copy.notify.feedTimeAt`, format.test). 아래만 실기기.
 
 - [ ] 기기 재부팅 → 예약 알림 생존(또는 resume 재예약으로 커버)
 - [ ] Doze/절전에서 inexact 지연 체감이 문구(「쯤」)와 어긋나지 않는지
@@ -120,7 +120,7 @@ PC에서 픽스처별 화면을 찍고 접근성 수치를 모은다. 실기기 
 
 ```bash
 node scripts/qa/make-fixtures.mjs     # 픽스처 생성(처음 한 번)
-node scripts/qa-shots.mjs <outDir> [--only=F3] [--viewport=p360,p390] [--textzoom=1.3|2] [--reduced-motion]
+node scripts/qa-shots.mjs <outDir> [--only=F3] [--viewport=p360,p390] [--textzoom=1.3|2] [--reduced-motion]  # p360s(360×640)는 --viewport로만
 node scripts/qa/aggregate.mjs <outDir>  # 대비·탭 크기·넘침·모달 이름·포커스 집계
-node scripts/store-shots.mjs <outDir>   # 스토어 스크린샷
+node scripts/store-shots.mjs <outDir>   # 스토어 스크린샷 9장(크기 셋 × 홈 · 레시피 · 굽기 결과)
 ```
