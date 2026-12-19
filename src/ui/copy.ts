@@ -11,6 +11,8 @@ const hasBatchim = (word: string): boolean => {
 const objParticle = (word: string): string => (hasBatchim(word) ? '을' : '를');
 /** 주격 조사 — 받침 있으면 '이', 없으면 '가' */
 const subjParticle = (word: string): string => (hasBatchim(word) ? '이' : '가');
+/** 공동격 조사 — 받침 있으면 '과', 없으면 '와' */
+const withParticle = (word: string): string => (hasBatchim(word) ? '과' : '와');
 
 export const copy = {
   app: {
@@ -307,7 +309,11 @@ export const copy = {
       '해가 긴 계절이에요. 창빛이 늦게까지 남아 있어요',
       '해가 짧아지는 계절이에요. 창빛이 조금씩 일찍 저물어요',
     ],
-    milestone: (d: number) => `르방이와 지낸 지 ${d}일째예요`,
+    /** 이름표를 달았으면 그 이름으로 — 「밀순이와 …」 */
+    milestone: (d: number, name: string | null = null) => {
+      const who = name || '르방이'; // 빈 이름표도 기본 이름으로
+      return `${who}${withParticle(who)} 지낸 지 ${d}일째예요`;
+    },
     /** 드문 장면 — 활발한 날 가운데 대략 일곱에 하루, 그날 첫 들여다보기에만(변동 비율 보상). 눈에 보이는 것만 */
     notesRare: [
       '기포 하나가 유난히 크게 부풀었다 꺼졌어요',

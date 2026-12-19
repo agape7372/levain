@@ -42,5 +42,7 @@ describe('관찰 카드 들여다본 한 줄', () => {
     expect(milestoneDay(born, born + 98 * DAY)).toBeNull();
     expect(milestoneDay(born, born + 729 * DAY)).toBe(730);
     expect(copy.observe.milestone(100)).toContain('100일째');
+    expect(copy.observe.milestone(30, '밀순이')).toBe('밀순이와 지낸 지 30일째예요');
+    expect(copy.observe.milestone(30, '보름')).toBe('보름과 지낸 지 30일째예요');
   });
 });

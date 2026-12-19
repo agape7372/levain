@@ -123,7 +123,7 @@ export function openObserveCard(api: GameApi): void {
     note.className = 'observe-note';
     // 기념일엔 이 세션 첫 들여다보기가 그 한 줄(드문 장면보다 먼저)
     const ms = opens === 0 ? milestoneDay(api.bornAt(), now) : null;
-    note.textContent = ms !== null ? copy.observe.milestone(ms) : noteLine(kind, opens, now);
+    note.textContent = ms !== null ? copy.observe.milestone(ms, api.labelText()) : noteLine(kind, opens, now);
     opens++;
     wrap.appendChild(note);
   }
