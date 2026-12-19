@@ -41,7 +41,9 @@ export function noteLine(kind: NonNullable<ReturnType<typeof noteKind>>, n: numb
   if (n === 0 && (kind === 'rising' || kind === 'peak') && rareDay(day)) {
     return copy.observe.notesRare[day % copy.observe.notesRare.length];
   }
-  if (n >= pool.length) return copy.observe.notesEnd;
+  // 다 본 다음 한 칸은 계절 — 끝까지 들여다본 사람 몫(12~2월 겨울 · 3~5 봄 · 6~8 여름 · 9~11 가을)
+  if (n === pool.length) return copy.observe.notesSeason[Math.floor(((new Date(now).getMonth() + 1) % 12) / 3)];
+  if (n > pool.length) return copy.observe.notesEnd;
   return pool[(day + n) % pool.length];
 }
 

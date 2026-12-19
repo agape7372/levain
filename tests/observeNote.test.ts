@@ -21,7 +21,11 @@ describe('관찰 카드 들여다본 한 줄', () => {
     const pool = copy.observe.notes.peak;
     const seen = pool.map((_, n) => noteLine('peak', n, plainDay * DAY));
     expect(new Set(seen).size).toBe(pool.length);
-    expect(noteLine('peak', pool.length, plainDay * DAY)).toBe(copy.observe.notesEnd);
+    expect(copy.observe.notesSeason).toContain(noteLine('peak', pool.length, plainDay * DAY));
+    expect(noteLine('peak', pool.length + 1, plainDay * DAY)).toBe(copy.observe.notesEnd);
+    // 12월 = 겨울, 7월 = 여름
+    expect(noteLine('peak', pool.length, new Date(2026, 11, 19).getTime())).toBe(copy.observe.notesSeason[0]);
+    expect(noteLine('peak', pool.length, new Date(2026, 6, 1).getTime())).toBe(copy.observe.notesSeason[2]);
   });
   it('드문 장면: 대략 일곱에 하루, 그날 첫 열기 · 활발할 때만', () => {
     const n = [...Array(700).keys()].filter(rareDay).length;
