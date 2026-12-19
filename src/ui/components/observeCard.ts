@@ -12,9 +12,11 @@ import type { Snapshot } from '../../sim';
 /** 이 세션에서 카드를 연 횟수 — 저장하지 않는다(다시 켜면 처음 줄부터) */
 let opens = 0;
 
-/** 들여다본 한 줄의 갈래 — 곰팡이엔 없다(진단 행이 말한다) */
-export function noteKind(s: Pick<Snapshot, 'phase' | 'peakAt' | 'peakEndAt'>, now: number): 'rising' | 'peak' | 'falling' | 'sleepy' | null {
-  if (s.phase === 'moldy') return null;
+/** 들여다본 한 줄의 갈래 — 표면 진단(곰팡이 · 반점 · 막)이 있으면 없다: 「매끈해요」가 「반점이 생겼어요」 아래 뜨던 모순(F6 실측) */
+export function noteKind(
+  s: Pick<Snapshot, 'phase' | 'peakAt' | 'peakEndAt' | 'moldStage' | 'kahm'>, now: number,
+): 'rising' | 'peak' | 'falling' | 'sleepy' | null {
+  if (s.phase === 'moldy' || s.moldStage !== 'none' || s.kahm) return null;
   if (s.phase === 'dormant' || s.phase === 'sour') return 'sleepy';
   if (s.phase === 'hungry') return 'falling';
   if (now < s.peakAt) return 'rising';

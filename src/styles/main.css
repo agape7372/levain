@@ -548,7 +548,8 @@ html {
 .modal-actions .btn { padding: 11px 20px; font-size: 15px; }
 .modal-card .btn { min-height: 44px; }   /* 탭 대상 하한(T5-09) — 패딩만으로는 38~42px였다 */
 /* 관찰 카드의 말려두기 — 기본 modal-actions는 높이 43px라 터치 타깃 하한(44px)에 못 미친다 */
-.observe-actions .btn { padding: 13px 22px; }
+.observe-actions .btn { padding: 13px 22px; margin-right: -22px; } /* 글자 끝을 값 열 끝에 맞춘다(탭 영역은 그대로) */
+.observe-actions .btn-ghost { color: var(--ink-soft); } /* 이 카드의 유일한 조작 — ink-faint는 꺼진 버튼처럼 읽혔다(UX 감사 2026-12-19) */
 
 /* ── 설명서 (우상단 ?) ─────────────────────────────
    읽기 전용이라 버튼이 없다. 여기에 조작을 달지 말 것 — 관찰 카드와 같은 규칙(GDD §5). */
