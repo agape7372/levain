@@ -1083,7 +1083,7 @@ body:has(.showcase-headline.is-best) #stage {
   line-height: 1;
   text-align: center;
 }
-.chip-count.is-zero { opacity: 0.55; font-weight: 400; }
+.chip-count.is-zero { display: none; } /* 안 가진 재료엔 숫자를 달지 않는다 — 교환 모달 「0」 배지 열여섯이 잡음이었다(UX 감사 2026-12-19). 사고팔면 setChipCount가 다시 켠다 */
 /* 발견한 변형이 있는 재료 — 좌상단 작은 체크(크러스트색 = 완료 뱃지 토큰) */
 .chip--done::after {
   content: '✓';
