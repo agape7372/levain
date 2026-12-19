@@ -19,7 +19,10 @@ const TAP_MAX_MS = 250;
 const TAP_MAX_PX = 8;
 const HOLD_MS = 800;
 const FLICK_UP_PX = 40;   // 위로 플릭 판정 최소 이동
-const FLICK_MAX_MS = 350;
+// 덮개 관용(드리프트 관용) — 덮인 동안엔 반죽 조작이 막혀 다른 뜻의 손짓이 없다. 그러니 느린 탭 · 흔들린 탭 ·
+// 천천히 끌어 올리기도 걷기로 읽는다. 반죽 위 탭(8px · 250ms)보다 넉넉하게
+const COVER_TAP_PX = 18;
+const COVER_TAP_MS = 600;
 /** 드래그 분류 임계 — 이 픽셀 속도(px/ms) 미만이면 grab, 이상이면 stir.
  *  0.9는 실기기에서 grab이 잘 안 잡힘(터치 첫 move가 빠르게 판정) → 1.6 상향 (2026-08-24) */
 const GRAB_MAX_PX_PER_MS = 1.6;
@@ -390,7 +393,7 @@ export function attachInput(
 
     if (coveredGesture) {
       // 덮개: 위로 플릭 또는 탭 → 걷기 (탭 허용 = 접근성)
-      if ((dy < -FLICK_UP_PX && dtMs < FLICK_MAX_MS) || (dist <= TAP_MAX_PX && dtMs <= TAP_MAX_MS)) {
+      if (uncoverIntent(dy, dist, dtMs)) {
         hooks.onUncover?.();
       }
       coveredGesture = false;
@@ -436,4 +439,13 @@ export function attachInput(
     if (rafId) cancelAnimationFrame(rafId);
     clearHold();
   };
+}
+
+/**
+ * 덮인 천을 걷으려는 손짓인가 — 위로 40px 넘게(빠르든 느리든) 또는 넉넉한 탭.
+ * 빠른 플릭만 받던 때는 천천히 들어 올리면 아무 일도 없어 「안 걷힌다」로 읽혔다.
+ */
+export function uncoverIntent(dy: number, dist: number, dtMs: number): boolean {
+  if (dy < -FLICK_UP_PX) return true;
+  return dist <= COVER_TAP_PX && dtMs <= COVER_TAP_MS;
 }
