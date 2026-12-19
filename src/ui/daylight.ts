@@ -22,14 +22,31 @@ const KEYS: [number, number, number, [number, number, number], number][] = [
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /**
+ * 계절 — 벽시계 시각을 KEYS의 하루(해 뜸 6시 · 해 짐 18시 반)로 늘였다 줄인다(2026-12-19).
+ * 해 뜸 6.3 − 1.2c · 해 짐 18.6 + 1.3c, c = cos(2π(날 − 172)/365)(하지 1 · 동지 −1).
+ * 서울 실측과 몇 분 안: 12월 7:43 / 17:16 → 7.5 / 17.3, 6월 5:11 / 19:57 → 5.1 / 19.9. 북반구 기준.
+ */
+export function seasonHour(h: number, doy: number): number {
+  const c = Math.cos((2 * Math.PI * (doy - 172)) / 365);
+  const rise = 6.3 - 1.2 * c;
+  const set = 18.6 + 1.3 * c;
+  const hh = ((h % 24) + 24) % 24;
+  if (hh < rise) return (hh * 6) / rise;
+  if (hh < set) return 6 + ((hh - rise) * 12.5) / (set - rise);
+  return 18.5 + ((hh - set) * 5.5) / (24 - set);
+}
+
+/**
  * h = 그날 시각(0~24, 소수). place = 병을 둔 자리(시스템 간 상호작용) —
  * 창가는 낮에 햇살이 1.5배 · 밤엔 0.6배(창밖이 어둡다), 냉장고 안엔 해가 들지 않는다.
+ * doy = 그해 며칠째(1~366) — 주면 계절에 맞춰 해 뜨고 지는 때가 움직인다. 없으면 고정 하루.
  */
-export function daylight(h: number, place: Location = 'room'): Daylight {
-  const base = sunAt(h);
+export function daylight(h: number, place: Location = 'room', doy?: number): Daylight {
+  const m = doy === undefined ? h : seasonHour(h, doy);
+  const base = sunAt(m);
   if (place === 'fridge') return { ...base, a: 0 };
   if (place !== 'window') return base;
-  const hh = ((h % 24) + 24) % 24;
+  const hh = ((m % 24) + 24) % 24;
   return { ...base, a: Math.min(0.6, base.a * (hh >= 6 && hh < 20 ? 1.5 : 0.6)) };
 }
 
@@ -52,7 +69,8 @@ function sunAt(h: number): Daylight {
 export function startDaylight(stage: HTMLElement, now: () => number, place: () => Location): () => void {
   const paint = (): void => {
     const d = new Date(now());
-    const l = daylight(d.getHours() + d.getMinutes() / 60, place());
+    const doy = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86_400_000);
+    const l = daylight(d.getHours() + d.getMinutes() / 60, place(), doy);
     stage.style.setProperty('--sun-x', `${l.x.toFixed(1)}%`);
     stage.style.setProperty('--sun-y', `${l.y.toFixed(1)}%`);
     stage.style.setProperty('--sun-rgb', l.rgb.join(' '));
