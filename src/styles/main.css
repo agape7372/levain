@@ -521,6 +521,16 @@ html {
 .modal-backdrop.open .modal-card { transform: scale(1); }
 /* 카드는 포커스를 받는 그릇일 뿐 누르는 대상이 아니다 — 부트 모달(브리핑)에서 카드 테두리에 포커스 링이 그려졌다 */
 .modal-card:focus { outline: none; }
+/* 스크롤 그늘(2026-12-19 UX 감사) — 설명서처럼 긴 카드가 탭바 위에서 잘려도 「더 있다」는 단서가 없었다.
+   local 덮개가 끝에 닿으면 그늘을 가린다: 더 내릴 게 있는 쪽에만 옅은 그늘이 남는다(JS 없음) */
+.modal-card:not(.modal-card--sheet), .modal-scroll {
+  background:
+    linear-gradient(var(--bg-soft) 40%, transparent) center top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--bg-soft) 60%) center bottom / 100% 24px no-repeat local,
+    linear-gradient(rgb(74 50 32 / 0.12), transparent) center top / 100% 12px no-repeat scroll,
+    linear-gradient(transparent, rgb(74 50 32 / 0.12)) center bottom / 100% 12px no-repeat scroll,
+    var(--bg-soft);
+}
 .modal-title {
   margin: 0 0 12px;
   font-size: 18px;
