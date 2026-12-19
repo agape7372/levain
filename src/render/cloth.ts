@@ -85,7 +85,7 @@ const clothFrag = /* glsl */ `
       float core = 1.0 - smoothstep(0.035, 0.055, r);
       cloth = mix(uBase, uInk, petal * 0.9);
       cloth = mix(cloth, vec3(0.93, 0.78, 0.4), core);
-    } else {
+    } else if (uPattern < 6.5) {
       // 조각보 — 줄마다 어긋난 조각 다섯 빛깔 + 바느질 솔기
       vec2 q = vUv * vec2(4.0, 5.0);
       q.x += hash(vec2(floor(q.y), 3.1)) * 0.9;
@@ -95,6 +95,18 @@ const clothFrag = /* glsl */ `
       vec3 pal = h < 0.2 ? uBase : h < 0.4 ? uInk : h < 0.6 ? vec3(0.91, 0.74, 0.72) : h < 0.8 ? vec3(0.87, 0.76, 0.48) : vec3(0.5, 0.57, 0.72);
       float seam = 1.0 - smoothstep(0.025, 0.06, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
       cloth = mix(pal, pal * 0.78, seam);
+    } else if (uPattern < 7.5) {
+      // 물방울 — 엇갈린 칸마다 동그란 점 하나
+      vec2 q = vUv * 11.0;
+      q.x += 0.5 * step(1.0, mod(floor(q.y), 2.0));
+      float r = length(fract(q) - 0.5);
+      cloth = mix(uBase, uInk, (1.0 - smoothstep(0.17, 0.2, r)) * 0.9);
+    } else {
+      // 와플 수건 — 도드라진 격자 올(밝게) + 오목한 칸(올 곁은 그늘, 가운데로 갈수록 풀린다)
+      vec2 f = fract(vUv * 14.0);
+      float d = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+      float ridge = 1.0 - smoothstep(0.05, 0.12, d);
+      cloth = mix(uInk, uBase, ridge + (1.0 - ridge) * 0.55 * smoothstep(0.12, 0.5, d));
     }
     cloth *= 0.97 + 0.03 * weave;
     // 고무줄 — 병 립 반경 부근 밴드 (같은 메시, 프래그 착색). 색은 무늬마다(린넨 = 테라코타 #C4784A)
@@ -121,6 +133,8 @@ export const CLOTH_LOOKS: Record<ClothId, ClothLook> = {
   hemp: { pattern: 4, base: '#DCCBA6', ink: '#B29E75', band: '#6F5A3C' },
   flower: { pattern: 5, base: '#F4EEE3', ink: '#D9776F', band: '#7A9A6A' },
   bojagi: { pattern: 6, base: '#F1E6CF', ink: '#7FA898', band: '#B5533C' },
+  dot: { pattern: 7, base: '#F3ECDF', ink: '#7E9A82', band: '#C4784A' },
+  waffle: { pattern: 8, base: '#F3EDE2', ink: '#DCCFB8', band: '#8A6A48' },
 };
 
 /**

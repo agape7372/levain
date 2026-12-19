@@ -424,11 +424,11 @@ def('cloth-shop', { fx: ['F4'], mutates: true }, async (c) => {
   };
   await toShop();
   await c.snap('cloth-shop-grid');
-  const ids = ['gingham', 'stripe', 'indigo', 'hemp', 'flower', 'bojagi'];
+  const ids = ['dot', 'waffle', 'gingham', 'stripe', 'indigo', 'flower']; // 가루 444 안(300). 모달 샷은 마지막 것
   for (const id of ids) {
     await c.clickSel(`.cloth-chip[data-cloth="${id}"]`);
     await sleep(350);
-    if (id === 'bojagi') await c.snap('cloth-buy-modal');
+    if (id === ids[ids.length - 1]) await c.snap('cloth-buy-modal');
     await c.clickText('개로 가져오기');
     await sleep(300);
     await c.clickSel('#tabs button:nth-child(1)');

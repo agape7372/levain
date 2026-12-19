@@ -470,7 +470,7 @@ export const copy = {
     title: '천 덮개',
     hint: '앱을 열 때마다 병에 덮여 있어요',
     names: {
-      linen: '린넨', gingham: '깅엄 체크', stripe: '줄무늬', indigo: '쪽빛', hemp: '삼베', flower: '꽃수', bojagi: '조각보',
+      linen: '린넨', gingham: '깅엄 체크', dot: '물방울', stripe: '줄무늬', indigo: '쪽빛', waffle: '와플 수건', hemp: '삼베', flower: '꽃수', bojagi: '조각보',
     },
     notes: {
       linen: '처음부터 덮던 천이에요',
@@ -480,6 +480,8 @@ export const copy = {
       hemp: '올이 굵고 성겨서 숨이 잘 통해요',
       flower: '작은 꽃을 수놓았어요',
       bojagi: '남은 천 조각을 이어 붙였어요',
+      dot: '쑥색 점이 콕콕 박혀 있어요',
+      waffle: '오목한 네모 칸이 물기를 머금어요',
     },
     price: (n: number) => `가루 ${n}개`,
     wearing: '덮는 중',

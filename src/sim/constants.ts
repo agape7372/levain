@@ -267,7 +267,7 @@ export const SPECIAL_BAKE_PITY = 5;
 // 앱을 열 때마다 처음 보는 것이 천이다(콜드 스타트 · 오랜 부재 복귀에 덮인다) — 꾸밈이 매번 보이는 자리.
 // 값은 가루 단위(12)의 배수. 여섯 장 합 384 = 도감 절반 저장본(F4 · 가루 444)이 거의 다 쓰는 깊이.
 /** 상점 진열 순서 — 앞이 싸다 */
-export const CLOTH_IDS: readonly ClothId[] = ['linen', 'gingham', 'stripe', 'indigo', 'hemp', 'flower', 'bojagi'];
+export const CLOTH_IDS: readonly ClothId[] = ['linen', 'gingham', 'dot', 'stripe', 'indigo', 'waffle', 'hemp', 'flower', 'bojagi'];
 export const CLOTH_PRICE: Record<ClothId, number> = {
-  linen: 0, gingham: 36, stripe: 48, indigo: 48, hemp: 60, flower: 72, bojagi: 120,
+  linen: 0, gingham: 36, dot: 40, stripe: 48, indigo: 48, waffle: 56, hemp: 60, flower: 72, bojagi: 120,
 };

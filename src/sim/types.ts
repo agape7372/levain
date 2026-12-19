@@ -248,4 +248,4 @@ export interface RecipeDef {
 }
 
 /** 천 덮개 무늬 (경제 싱크 — 가루로 사는 꾸밈. 2026-12-19) — 린넨은 처음부터 있다 */
-export type ClothId = 'linen' | 'gingham' | 'indigo' | 'stripe' | 'hemp' | 'flower' | 'bojagi';
+export type ClothId = 'linen' | 'gingham' | 'indigo' | 'stripe' | 'hemp' | 'flower' | 'bojagi' | 'dot' | 'waffle';
