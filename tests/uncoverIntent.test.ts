@@ -15,3 +15,12 @@ describe('uncoverIntent', () => {
     expect(uncoverIntent(0, 4, 1200)).toBe(false);
   });
 });
+
+describe('pokeBurst', () => {
+  it('2.5초 안 다섯 번이면 반응, 띄엄띄엄이면 아니다', async () => {
+    const { pokeBurst } = await import('../src/render/input');
+    expect(pokeBurst([0, 0.4, 0.9, 1.5, 2.1])).toBe(true);
+    expect(pokeBurst([0, 0.9, 1.9, 2.8, 3.6])).toBe(false);
+    expect(pokeBurst([0, 0.3, 0.6, 0.9])).toBe(false);
+  });
+});

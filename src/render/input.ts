@@ -120,6 +120,8 @@ export interface InputHooks {
   canSwipe?(): boolean;
   /** 전환 방향 — 왼쪽으로 끌면 +1(다음), 오른쪽이면 -1(이전). 칩 ‹ › 와 같은 순서 */
   onSwipe?(dir: 1 | -1): void;
+  /** 반죽을 콕 찔렀다(탭) — 연타 반응은 SceneHost가 센다 */
+  onPoke?(): void;
 }
 
 /** 스와이프 확정 판정 — 누적 이동 기준(8px 시점의 dx/dy 비는 터치 노이즈다). 테스트용 export */
@@ -413,6 +415,7 @@ export function attachInput(
       snapWall();
       // 탭 — poke 덴트. 월드→오브젝트 공간 (메시 XZ_SCALE 역변환)
       dough.pokeAt(hit.x / XZ_SCALE, hit.z / XZ_SCALE);
+      hooks.onPoke?.();
     }
   };
 
@@ -448,4 +451,9 @@ export function attachInput(
 export function uncoverIntent(dy: number, dist: number, dtMs: number): boolean {
   if (dy < -FLICK_UP_PX) return true;
   return dist <= COVER_TAP_PX && dtMs <= COVER_TAP_MS;
+}
+
+/** 콕콕 연타 판정 — 최근 찌른 시각들(초, 오름차순) 가운데 마지막 n번이 win초 안에 몰렸나 */
+export function pokeBurst(times: readonly number[], n = 5, win = 2.5): boolean {
+  return times.length >= n && times[times.length - 1] - times[times.length - n] <= win;
 }

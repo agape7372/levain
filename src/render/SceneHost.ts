@@ -5,7 +5,7 @@ import { DoughMesh } from './dough/DoughMesh';
 import type { StrandBreak } from './dough/StrandMesh';
 import { createJar, type Jar } from './jar';
 import { createGroundShadow } from './background';
-import { attachInput } from './input';
+import { attachInput, pokeBurst } from './input';
 import { Cloth } from './cloth';
 import type { ClothId } from '../sim';
 import { BreadShowcase } from './breadShowcase';
@@ -203,6 +203,7 @@ export class SceneHost {
       onGrabEnd: () => this.onGrabEnd?.(),
       canSwipe: () => (this.canSwipe?.() ?? false) && !this.isSequenceActive(),
       onSwipe: (dir) => this.onSwipe?.(dir),
+      onPoke: () => this.onPoked(),
     });
 
     this.resizeObserver = new ResizeObserver(() => this.fit());
@@ -454,6 +455,23 @@ export class SceneHost {
   /** 갓 구운 김 — 쇼케이스 빵 위로 (배선은 app.ts) */
   spawnSteam(): void {
     this.particles?.spawnSteam(8, 1.7);
+  }
+
+  /**
+   * 콕콕 연타 반응(디테일 패스 「반복하면 반응」) — 2.5초 안에 다섯 번 찌르면 참았던 기포 하나가 부풀어 뽁(소리는 onBubblePop 경로)
+   * + 밀가루 한 줌. 단계 승급 축하(기포 셋)와 헷갈리지 않게 하나만, 8초에 한 번.
+   */
+  private pokeTimes: number[] = [];
+  private pokeReactAt = -Infinity;
+  private onPoked(): void {
+    const t = performance.now() / 1000;
+    this.pokeTimes.push(t);
+    if (this.pokeTimes.length > 5) this.pokeTimes.shift();
+    if (!pokeBurst(this.pokeTimes) || t - this.pokeReactAt < 8 || !this.dough) return;
+    this.pokeReactAt = t;
+    this.pokeTimes = [];
+    this.dough.bubbles.spawnNow(t, 1.6);
+    this.particles?.spawnFlour(3, this.dough.topY());
   }
 
   /** 단계 승급 축하 — 기포 3연속 팝 (다이제틱: 이펙트가 아니라 르방이 반긴다) */

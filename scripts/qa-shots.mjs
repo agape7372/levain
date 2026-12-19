@@ -503,6 +503,24 @@ def('shelf-special', { fx: ['F4'], mutates: true }, async (c) => {
   await c.clickSel('#tabs button:nth-child(1)');
 });
 
+// 콕콕 연타 — 반죽 가운데를 다섯 번 빠르게 찌르고 기포가 부풀어 오르는 동안 찍는다
+def('poke-burst', { fx: ['F3'] }, async (c) => {
+  await c.reset();
+  await sleep(800);
+  const vp = await c.page.evaluate(() => [innerWidth, innerHeight]);
+  // 콜드 스타트엔 천이 덮여 있다 — 한 번 눌러 걷고 걷힘이 끝날 때까지 기다린다
+  await c.page.mouse.click(vp[0] / 2, vp[1] * 0.5);
+  await sleep(900);
+  for (let i = 0; i < 5; i++) {
+    await c.page.mouse.click(vp[0] / 2 + (i % 2 ? 12 : -12), vp[1] * 0.5);
+    await sleep(160);
+  }
+  for (let i = 0; i < 3; i++) {
+    await sleep(450);
+    await c.snap(`poke-burst-${i}`);
+  }
+});
+
 def('jar', { core: true }, async (c) => {
   await c.reset();
   if (!(await c.exists('.pantry-jar')) || (await c.hidden('.pantry-jar'))) { await c.snapNote('항아리 없음'); return; }
