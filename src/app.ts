@@ -126,6 +126,7 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
     clothOn = on;
     scene.setClothLook(on);
     scene.coverCloth();
+    sfxCloth(); // 새 천을 덮는 소리 — 레시피 탭에서 사도 귀로 확인된다
   });
 
   // 햅틱 예산: 젓기 세션당 첫 팝 1회만 — '희소' 규칙 (VISUAL §5 개정)

@@ -7,6 +7,27 @@ import { afterText, agoText, floatText, inPeakBand, peakRangeText, seasonRow } f
 import { confirmModal, openModal } from './modal';
 import { FLAKE_COST_G, FLAKE_STAGE, SEED_G } from '../../sim';
 import type { GameApi } from '../gameApi';
+import type { Snapshot } from '../../sim';
+
+/** 이 세션에서 카드를 연 횟수 — 저장하지 않는다(다시 켜면 처음 줄부터) */
+let opens = 0;
+
+/** 들여다본 한 줄의 갈래 — 곰팡이엔 없다(진단 행이 말한다) */
+export function noteKind(s: Pick<Snapshot, 'phase' | 'peakAt' | 'peakEndAt'>, now: number): 'rising' | 'peak' | 'falling' | 'sleepy' | null {
+  if (s.phase === 'moldy') return null;
+  if (s.phase === 'dormant' || s.phase === 'sour') return 'sleepy';
+  if (s.phase === 'hungry') return 'falling';
+  if (now < s.peakAt) return 'rising';
+  return now < s.peakEndAt ? 'peak' : 'falling';
+}
+
+/** n번째(0부터) 열기의 한 줄 — 하루마다 시작 줄이 바뀌고, 다 보면 끝 줄 */
+export function noteLine(kind: NonNullable<ReturnType<typeof noteKind>>, n: number, now: number): string {
+  const pool = copy.observe.notes[kind];
+  if (n >= pool.length) return copy.observe.notesEnd;
+  const day = Math.floor(now / 86_400_000);
+  return pool[(day + n) % pool.length];
+}
 
 export function openObserveCard(api: GameApi): void {
   const snap = api.getSnapshot();
@@ -76,6 +97,14 @@ export function openObserveCard(api: GameApi): void {
     vEl.textContent = v;
     row.append(kEl, vEl);
     wrap.appendChild(row);
+  }
+
+  const kind = noteKind(snap, now);
+  if (kind) {
+    const note = document.createElement('p');
+    note.className = 'observe-note';
+    note.textContent = noteLine(kind, opens++, now);
+    wrap.appendChild(note);
   }
 
   // 말려두기 — 3단계 전엔 행 자체가 없다(초반 카드는 개정 전과 동일).
