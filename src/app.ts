@@ -225,6 +225,7 @@ export async function startApp(deps: StartAppDeps = {}): Promise<{ store: GameSt
     now: () => clock.now(),
     getSnapshot: () => store.getSnapshot(),
     lastFedAt: () => store.getActiveStarter().sim.lastFedAt,
+    bornAt: () => store.getActiveStarter().sim.createdAt,
     labelText: () => store.getActiveStarter().name,
     rename: (name) => store.renameActive(name),
     starters: () => {

@@ -531,6 +531,25 @@ def('jar', { core: true }, async (c) => {
   await c.reset();
 });
 
+def('observe-milestone', { fx: ['F3'], mutates: true }, async (c) => {
+  // 함께한 날 기념 — 활성 르방의 탄생을 100일째로 옮기고 첫 들여다보기
+  await c.page.evaluate((key) => {
+    const env = JSON.parse(localStorage.getItem(key));
+    const st = env.starters.find((s) => s.id === env.activeStarterId) ?? env.starters[0];
+    st.sim.createdAt = window.__qaNow - 99 * 86_400_000 - 3_600_000;
+    localStorage.setItem(key, JSON.stringify(env));
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k !== key) orig.call(this, k, v); };
+  }, SAVE_KEY);
+  await c.page.reload();
+  await sleep(1500);
+  await c.reset();
+  await c.clickSel('.hud-status');
+  await sleep(350);
+  await c.snap('observe-milestone');
+  await c.reset();
+});
+
 def('observe', { core: true }, async (c) => {
   await c.reset();
   await c.clickSel('.hud-status');

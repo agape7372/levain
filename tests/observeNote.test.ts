@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteKind, noteLine, rareDay } from '../src/ui/components/observeCard';
+import { milestoneDay, noteKind, noteLine, rareDay } from '../src/ui/components/observeCard';
 import { copy } from '../src/ui/copy';
 
 const DAY = 86_400_000;
@@ -30,5 +30,13 @@ describe('관찰 카드 들여다본 한 줄', () => {
     expect(copy.observe.notesRare).toContain(noteLine('peak', 0, rare * DAY));
     expect(copy.observe.notesRare).not.toContain(noteLine('peak', 1, rare * DAY));
     expect(copy.observe.notesRare).not.toContain(noteLine('sleepy', 0, rare * DAY));
+  });
+  it('함께한 날 기념: 태어난 날이 1일째, 정한 날만', () => {
+    const born = 5 * DAY + 3_600_000;
+    expect(milestoneDay(born, born)).toBeNull(); // 1일째
+    expect(milestoneDay(born, born + 99 * DAY)).toBe(100);
+    expect(milestoneDay(born, born + 98 * DAY)).toBeNull();
+    expect(milestoneDay(born, born + 729 * DAY)).toBe(730);
+    expect(copy.observe.milestone(100)).toContain('100일째');
   });
 });

@@ -39,6 +39,8 @@ export interface GameApi {
   getSnapshot(): Snapshot;
   /** 표시용 wall-clock — snapshot의 effSinceFeedMs는 유효시간이라 "N시간 전"에 못 쓴다 */
   lastFedAt(): number;
+  /** 활성 르방이 태어난 wall-clock — 함께한 날 기념 한 줄(관찰 카드) */
+  bornAt(): number;
   /** 활성 르방 이름 (v2: StarterRecord.name — sim 밖 소유) */
   labelText(): string | null;
   /** 이름 짓기 — 게이트·규칙은 store가 판정 (labeled/labelLocked 이벤트) */

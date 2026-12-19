@@ -23,6 +23,12 @@ export function noteKind(
   return now < s.peakEndAt ? 'peak' : 'falling';
 }
 
+/** 함께한 날 기념 — 태어난 날 = 1일째. 7 · 30 · 50 · 100 · 200 · 300일, 그 뒤 해마다. 연속 기록이 아니라 끊겨도 잃는 게 없다 */
+export function milestoneDay(bornAt: number, now: number): number | null {
+  const d = Math.floor((now - bornAt) / 86_400_000) + 1;
+  return [7, 30, 50, 100, 200, 300].includes(d) || (d >= 365 && d % 365 === 0) ? d : null;
+}
+
 /** 이 날이 드문 장면의 날인가 — 날짜 해시로 대략 일곱에 하나(되풀이해 열어도 바뀌지 않는다) */
 export function rareDay(day: number): boolean {
   return (Math.imul(day, 2654435761) >>> 0) % 7 === 0;
@@ -113,7 +119,10 @@ export function openObserveCard(api: GameApi): void {
   if (kind) {
     const note = document.createElement('p');
     note.className = 'observe-note';
-    note.textContent = noteLine(kind, opens++, now);
+    // 기념일엔 이 세션 첫 들여다보기가 그 한 줄(드문 장면보다 먼저)
+    const ms = opens === 0 ? milestoneDay(api.bornAt(), now) : null;
+    note.textContent = ms !== null ? copy.observe.milestone(ms) : noteLine(kind, opens, now);
+    opens++;
     wrap.appendChild(note);
   }
 
