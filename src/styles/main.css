@@ -677,7 +677,7 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
   66% { --halo: rgb(255 234 170 / 0.6); }
 }
 body:has(.showcase-headline.is-best) #stage {
-  animation: halo-in 0.6s ease-out 0.7s both, halo-cycle 4s linear 1.3s infinite;
+  animation: halo-in 0.6s ease-out 0.7s both, halo-cycle 4s linear 1.3s 3; /* 세 바퀴(12s) 뒤엔 살구에 멈춘다 — 배경을 매 프레임 다시 칠하는 것을 끝없이 두지 않는다(저사양 §8) */
 }
 @media (prefers-reduced-motion: reduce) {
   .showcase-headline.large, .showcase-headline.large ~ .showcase-why { animation: none; }

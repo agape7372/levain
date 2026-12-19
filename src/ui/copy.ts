@@ -490,7 +490,7 @@ export const copy = {
   // 재촉 문구가 붙을 자리 자체가 없다 (GDD §10 톤).
   // 천 덮개 (경제 싱크 · 2026-12-19) — 재료 탭 맨 아래
   cloth: {
-    title: '천 덮개',
+    titleCount: (n: number, total: number) => `천 덮개 ${n}/${total}`,
     hint: '앱을 열 때마다 병에 덮여 있어요',
     names: {
       linen: '린넨', gingham: '깅엄 체크', dot: '물방울', stripe: '줄무늬', indigo: '쪽빛', waffle: '와플 수건', hemp: '삼베', flower: '꽃수', bojagi: '조각보',

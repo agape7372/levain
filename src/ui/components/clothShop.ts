@@ -30,8 +30,10 @@ export function clothSwatch(id: ClothId, big = false): HTMLElement {
 export function clothShopGrid(api: GameApi, onChange: () => void): HTMLElement {
   const grid = chipGrid();
   grid.classList.add('cloth-grid');
-  grid.appendChild(gridDivider(copy.cloth.title));
   const { owned, on } = api.cloth();
+  // 모은 수 — 린넨은 처음부터 있다. 「더 모을 게 있다」를 머리 한 줄로(시각적 위니)
+  const have = CLOTH_IDS.filter((id) => id === 'linen' || owned.includes(id)).length;
+  grid.appendChild(gridDivider(copy.cloth.titleCount(have, CLOTH_IDS.length)));
   const flour = api.economy().flour;
   for (const id of CLOTH_IDS) {
     const has = id === 'linen' || owned.includes(id);
