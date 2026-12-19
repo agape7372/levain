@@ -335,7 +335,9 @@ export function openBreadSheet(
     const name = label ?? baseName;
     const baked = events.find((e): e is Extract<SimEvent, { type: 'baked' }> => e.type === 'baked');
     if (baked) {
-      const grade = baked.special ? `${copy.recipes.grades[baked.grade]} · ${copy.recipes.special}` : copy.recipes.grades[baked.grade];
+      const head = baked.special ? `${copy.recipes.grades[baked.grade]} · ${copy.recipes.special}` : copy.recipes.grades[baked.grade];
+      // 둘째 줄 = 왜 덜 나왔나(최고면 없음). 쇼케이스 머리는 \n에서 나눠 작은 줄로 그린다
+      const grade = baked.why ? `${head}\n${copy.recipes.gradeWhy[baked.why]}` : head;
       showResult(deps, recipe, assetId, name, grade, true);
       return;
     }

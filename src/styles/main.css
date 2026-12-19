@@ -646,6 +646,9 @@ body #ui-root:has(> .modal-backdrop.open) > .toast-container {   /* body = 위 �
 .showcase-title { font-size: 20px; font-weight: 600; color: var(--ink); }
 .showcase-headline { font-size: 15px; color: var(--ink-soft); margin-top: 6px; }
 .showcase-headline.large { font-size: 17px; font-weight: 600; color: var(--ink); }
+/* 굽기 결과 둘째 줄 — 최고가 아닐 때 다음 길 한 줄(gradeWhy). 등급보다 한 단 낮게 */
+.showcase-why { font-size: var(--fs-cap); color: var(--ink-soft); margin-top: 6px; padding: 0 24px; }
+.rc-line { white-space: pre-line; }
 .showcase-bottom {
   position: absolute;
   bottom: 26px;

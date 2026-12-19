@@ -31,8 +31,15 @@ export function createShowcaseScreen(
   title.textContent = name;
   const sub = document.createElement('div');
   sub.className = large ? 'showcase-headline large' : 'showcase-headline';
-  sub.textContent = headline;
+  const [head, why] = headline.split('\n');
+  sub.textContent = head;
   top.append(title, sub);
+  if (why) {
+    const w = document.createElement('div');
+    w.className = 'showcase-why';
+    w.textContent = why;
+    top.append(w);
+  }
 
   const bottom = document.createElement('div');
   bottom.className = 'showcase-bottom';

@@ -16,7 +16,7 @@ import {
   SPLIT_MIN_G,
 } from './constants';
 import { activityAt, clamp, effSinceFeedMs, phaseAt, rateMult, splitGateH, stageOf } from './derive';
-import { canBakeBread, canBakeDiscard, bakeScore, gradeOf, recipeById } from './recipes';
+import { canBakeBread, canBakeDiscard, bakeScore, bakeWhy, gradeOf, recipeById } from './recipes';
 
 export interface ActionResult {
   state: SimState;
@@ -129,10 +129,10 @@ function bake(
   // 판정만 여기서 — **GDD §6-2 개정(2026-09-05)**: 등급은 화면에 떠 있는 르방이 아니라
   // 통에서 나가는 반죽(dough)이 정한다. 08-25 "품질 세탁 수용"의 번복이다. dough 부재면
   // 옛 규칙(활성 르방 자기 상태)으로 판정한다 — 후방 호환·순수성 유지(통은 store 소관).
-  const grade = dough
-    ? gradeOf(bakeScore(recipe, dough.activity, dough.acidity, dough.flour))
-    : gradeOf(bakeScore(recipe, activityAt(state, now), state.acidity, state.flour));
-  return { state, events: [{ type: 'baked', recipeId, grade, ...(variantId ? { variantId } : {}) }] };
+  const q = dough ?? { activity: activityAt(state, now), acidity: state.acidity, flour: state.flour };
+  const grade = gradeOf(bakeScore(recipe, q.activity, q.acidity, q.flour));
+  const why = bakeWhy(recipe, q.activity, q.acidity, q.flour);
+  return { state, events: [{ type: 'baked', recipeId, grade, ...(variantId ? { variantId } : {}), ...(why ? { why } : {}) }] };
 }
 
 /**

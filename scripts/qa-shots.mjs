@@ -809,6 +809,31 @@ def('bake-result', { fx: ['F3', 'F4', 'F8'], mutates: true }, async (c) => {
   await c.clickSel('#tabs button:nth-child(1)');
 });
 
+// 굽기 결과 둘째 줄(gradeWhy) — 통 로트를 기운 없는 반죽으로 바꿔 덜 나온 판을 굽는다
+def('bake-why', { fx: ['F4'], mutates: true }, async (c) => {
+  await c.page.evaluate((key) => {
+    const env = JSON.parse(localStorage.getItem(key));
+    for (const lot of env.shared.pantryLots ?? []) lot.act = 0.35;
+    localStorage.setItem(key, JSON.stringify(env));
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k !== key) orig.call(this, k, v); };
+  }, SAVE_KEY);
+  await c.page.reload();
+  await sleep(1500);
+  await c.reset();
+  await c.clickSel('#tabs button:nth-child(2)');
+  await sleep(400);
+  await c.clickSel('.recipes-seg button:nth-child(1)');
+  await sleep(300);
+  await c.clickNth('.recipe-card', 3);
+  await sleep(450);
+  await c.clickSel('.modal-footer .btn-primary');
+  await sleep(2800);
+  await c.snap(await c.has('.showcase-top') ? 'bake-why-3d' : 'bake-why-card');
+  await c.reset();
+  await c.clickSel('#tabs button:nth-child(1)');
+});
+
 def('celebrate-buy', { fx: ['F4'], mutates: true }, async (c) => {
   await c.reset();
   await c.clickSel('#tabs button:nth-child(2)');

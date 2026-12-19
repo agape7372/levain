@@ -9,6 +9,8 @@ export type Phase = 'active' | 'hungry' | 'sour' | 'dormant' | 'moldy';
 export type MoldStage = 'none' | 'spot' | 'spread' | 'dead';
 export type SmellBand = 'flour' | 'yogurt' | 'vinegar' | 'sharp' | 'acetone';
 export type BakeGrade = 'best' | 'good' | 'flat';
+/** 최고가 아닐 때 더 크게 깎인 쪽 — 부풀기 · 이 빵엔 시큼 · 이 빵엔 순함 (recipes.bakeWhy) */
+export type BakeWhy = 'rise' | 'sour' | 'mild';
 
 /** 복귀 브리핑 항목 — 부재 중 넘은 경계, 시간순 (briefing.ts) */
 export type BriefingKey =
@@ -129,7 +131,8 @@ export type SimEvent =
   | { type: 'moved'; to: Location }
   | { type: 'locationLocked' }  // 냉장 미해금
   // special = 「유난히 잘 나온 판」 — sim이 아니라 store가 붙인다(flourEarned와 같은 선례, store/luck.ts)
-  | { type: 'baked'; recipeId: string; grade: BakeGrade; variantId?: string; special?: boolean }
+  // why = 최고가 아닐 때 더 크게 깎인 쪽(키 부재 = 최고). 결과 화면의 한 줄 이유
+  | { type: 'baked'; recipeId: string; grade: BakeGrade; variantId?: string; special?: boolean; why?: BakeWhy }
   // counted = 굽기 미션 계수 대상(직전 discard 굽기에서 벽시계 6h↑, 처음이면 참)
   | { type: 'bakedDiscard'; recipeId: string; variantId?: string; counted: boolean }
   // reason 'pantry' = 보관 통 부족. sim은 통을 모르므로 이 사유만 store가 낸다 (gameStore.doDispatch)

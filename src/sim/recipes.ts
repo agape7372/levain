@@ -1,5 +1,5 @@
 // 레시피 데이터·해금·판정 — 정본: docs/GDD.md §6
-import type { BakeGrade, CollectionEntry, Flour, RecipeDef, SimState } from './types';
+import type { BakeGrade, BakeWhy, CollectionEntry, Flour, RecipeDef, SimState } from './types';
 import {
   BAKE_ACTIVITY_W, BAKE_SOUR_W, BAKE_WEIGHTS_BY_RECIPE, FLOUR_AFFINITY_BONUS, GRADE_BEST, GRADE_GOOD,
 } from './constants';
@@ -45,6 +45,17 @@ export function sourFit(recipe: RecipeDef, acidity: number, flour?: Flour): numb
 export function bakeScore(recipe: RecipeDef, activity: number, acidity: number, flour?: Flour): number {
   const [wa, ws] = BAKE_WEIGHTS_BY_RECIPE[recipe.id] ?? [BAKE_ACTIVITY_W, BAKE_SOUR_W];
   return wa * activity + ws * sourFit(recipe, acidity, flour);
+}
+
+/**
+ * 최고가 아니면 어느 쪽이 더 깎였나 — 결과 화면이 「다음엔 이렇게」를 한 줄로 말한다(2026-12-19, AI 디렉터식 맞춤 귀띔).
+ * 감점 = 가중치 × (1 − 축 점수). 같으면 부풀기(손댈 길이 더 분명하다). 최고면 null.
+ */
+export function bakeWhy(recipe: RecipeDef, activity: number, acidity: number, flour?: Flour): BakeWhy | null {
+  if (gradeOf(bakeScore(recipe, activity, acidity, flour)) === 'best') return null;
+  const [wa, ws] = BAKE_WEIGHTS_BY_RECIPE[recipe.id] ?? [BAKE_ACTIVITY_W, BAKE_SOUR_W];
+  if (wa * (1 - activity) >= ws * (1 - sourFit(recipe, acidity, flour))) return 'rise';
+  return recipe.sourRange && acidity > recipe.sourRange[1] ? 'sour' : 'mild';
 }
 
 export function gradeOf(score: number): BakeGrade {
